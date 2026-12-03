@@ -80,3 +80,67 @@ ion-button.ion-focused {
   outline-offset: 0;
   box-shadow: 0 0 0 6px var(--vfu-navy);
 }
+
+/* ===== Data tables (semantic <table> with <th scope>, WCAG 1.3.1) ===== */
+.table-wrapper {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+
+  th,
+  td {
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  thead th {
+    background: #f1f5f9;
+    color: var(--ion-color-medium);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: #f8fafc;
+  }
+}
+
+/* ===== Form modals: wider on desktop ===== */
+ion-modal.form-modal {
+  --width: min(640px, 100vw);
+  --height: auto;
+  --max-height: 92vh;
+  --border-radius: 12px;
+}
+
+ion-modal.form-modal::part(content) {
+  max-height: 92vh;
+}
+
+ion-modal.form-modal .ion-page {
+  position: relative;
+  contain: content;
+}
+
+ion-modal.form-modal ion-content {
+  --overflow: auto;
+}
+
+ion-modal.form-modal .ion-page > ion-content {
+  min-height: 420px;
+}

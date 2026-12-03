@@ -3,7 +3,15 @@
     "loading": "Loading…",
     "logout": "Log out",
     "changeLanguage": "Switch language to Spanish",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "retry": "Retry",
+    "all": "All",
+    "actions": "Actions",
+    "filters": "Filters",
+    "clearFilters": "Clear filters"
   },
   "login": {
     "title": "Sign in",
@@ -61,7 +69,8 @@
     "forbiddenTitle": "Access denied",
     "notFound": "The requested resource does not exist.",
     "conflict": "Another user has modified this record. Reload the data before saving.",
-    "server": "Server error. Please try again later."
+    "server": "Server error. Please try again later.",
+    "validation": "Please check the highlighted fields."
   },
   "placeholder": {
     "title": "Section under construction",
@@ -70,5 +79,58 @@
     "assets": "This page will manage assets: create, edit, deactivate and view.",
     "providers": "This page will show the ICT provider register and the pending vulnerabilities report per provider.",
     "import": "This page will import the vulnerabilities JSON file and show the error report."
+  },
+  "assets": {
+    "new": "New asset",
+    "newTitle": "New asset",
+    "editTitle": "Edit asset",
+    "fields": {
+      "name": "Name",
+      "type": "Type",
+      "owner": "Owner",
+      "environment": "Environment",
+      "exposure": "Exposure",
+      "status": "Status",
+      "provider": "ICT provider"
+    },
+    "ownerHelp": "Person or team responsible for the asset.",
+    "providerHelp": "Optional. It is linked if the provider already exists.",
+    "searchOwner": "Search by owner",
+    "count": "{{count}} assets",
+    "empty": "There are no assets yet.",
+    "emptyFiltered": "No asset matches the filters.",
+    "loadError": "The assets could not be loaded.",
+    "created": "Asset created successfully.",
+    "updated": "Asset updated successfully.",
+    "duplicate": "An asset with that name already exists.",
+    "deactivate": "Deactivate",
+    "deactivateTitle": "Deactivate asset",
+    "deactivateMessage": "Are you sure you want to deactivate “{{name}}”? It is not deleted: it becomes inactive and its history is kept.",
+    "deactivated": "Asset “{{name}}” deactivated.",
+    "editAria": "Edit {{name}}",
+    "deactivateAria": "Deactivate {{name}}"
+  },
+  "assetType": {
+    "API": "API",
+    "SERVER": "Server",
+    "DATABASE": "Database",
+    "WEB_APP": "Web application",
+    "MOBILE_APP": "Mobile application",
+    "NETWORK": "Network",
+    "OTHER": "Other"
+  },
+  "environment": {
+    "PRODUCTION": "Production",
+    "STAGING": "Staging",
+    "TEST": "Test",
+    "DEVELOPMENT": "Development"
+  },
+  "exposure": {
+    "INTERNET": "Internet-facing",
+    "INTERNAL": "Internal"
+  },
+  "assetStatus": {
+    "ACTIVE": "Active",
+    "INACTIVE": "Inactive"
   }
 }
