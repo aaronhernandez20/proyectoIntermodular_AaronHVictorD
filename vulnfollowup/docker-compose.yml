@@ -1,7 +1,9 @@
 # VulnFollowUp - entorno completo con un solo comando:
 #   cp .env.example .env      (y cambia los valores)
 #   docker compose up --build
-# API: http://localhost:8080  ·  Swagger: http://localhost:8080/swagger-ui.html
+# Antes de la primera vez, crea el certificado SSL:
+#   powershell -ExecutionPolicy Bypass -File backend\scripts\generate-cert.ps1
+# API: https://localhost:8443  ·  Swagger: https://localhost:8443/swagger-ui.html
 services:
   db:
     image: postgres:16-alpine
@@ -32,12 +34,15 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en el fichero .env (32+ caracteres)}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:8100}
+      SSL_KEYSTORE: file:/app/certs/vulnfollowup.p12
+      SSL_KEYSTORE_PASSWORD: ${SSL_KEYSTORE_PASSWORD:?Define SSL_KEYSTORE_PASSWORD en el fichero .env}
       ASSETS_FILE: /app/data/assets.json
       VULNERABILITIES_FILE: /app/data/vulnerabilities_ok.json
     volumes:
       - ./data:/app/data:ro          # ficheros iniciales de CU1 (solo lectura)
+      - ./certs:/app/certs:ro        # certificado SSL local (no está en Git)
     ports:
-      - "8080:8080"
+      - "8443:8443"                  # solo HTTPS
 
   # La web de Aarón (Nginx con la SPA) se añadirá aquí como servicio "web".
 

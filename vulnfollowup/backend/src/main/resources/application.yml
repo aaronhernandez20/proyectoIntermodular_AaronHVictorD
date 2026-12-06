@@ -1,7 +1,17 @@
 # Configuración externalizada: todo lo sensible llega por variables de entorno
 # (ver .env.example). Los valores por defecto son SOLO para desarrollo local.
 server:
-  port: ${SERVER_PORT:8080}
+  # HTTPS por defecto en el 8443 (Hito de Seguimiento: "servicio REST sobre SSL").
+  port: ${SERVER_PORT:8443}
+  ssl:
+    enabled: ${SSL_ENABLED:true}
+    # Certificado autofirmado generado con backend/scripts/generate-cert.ps1 (keytool, PKCS12).
+    # El fichero y su contraseña NUNCA se suben a Git: llegan por variables de entorno (.env).
+    key-store: ${SSL_KEYSTORE:file:../certs/vulnfollowup.p12}
+    key-store-password: ${SSL_KEYSTORE_PASSWORD:}
+    key-store-type: PKCS12
+    key-alias: vulnfollowup
+    enabled-protocols: TLSv1.3,TLSv1.2   # sin TLS 1.0/1.1, que son inseguros
   compression:
     enabled: true            # gzip (mejora medible para Sostenibilidad)
     min-response-size: 1024
@@ -37,7 +47,7 @@ vulnfollowup:
     jwt-expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
   cors:
     # Web Angular (4200), Ionic (8100). Separadas por comas.
-    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost:8100}
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,https://localhost:4200,http://localhost:8100,https://localhost:8100}
   data:
     # CU1: ficheros iniciales. Solo se cargan si la tabla está vacía.
     assets-file: ${ASSETS_FILE:../data/assets.json}

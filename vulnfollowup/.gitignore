@@ -42,6 +42,11 @@ Thumbs.db
 **/application-local.yml
 *.pem
 *.key
+# Certificados y almacenes de claves (SSL local)
+certs/
+*.p12
+*.jks
+*.keystore
 
 # ===== Logs e informes generados =====
 logs/
