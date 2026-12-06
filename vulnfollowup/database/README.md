@@ -2,14 +2,27 @@
 
 **Motor:** PostgreSQL 16. Se levanta con `docker compose up` desde la raíz de `vulnfollowup/`.
 
-**Scripts:** las migraciones de Flyway están en
-[`backend/src/main/resources/db/migration`](../backend/src/main/resources/db/migration).
-El backend las ejecuta solo al arrancar (CU1), así que la BD se crea igual en cualquier ordenador.
+## Scripts SQL
 
 | Script | Contenido |
 |---|---|
-| `V1__schema.sql` | Esquema completo: tablas, claves, relaciones N:M, CHECK de CVSS e índices |
-| `V2__seed_security.sql` | Roles (ADMIN, ANALYST, VIEWER) y los 3 usuarios de prueba con contraseña BCrypt |
+| [`schema.sql`](schema.sql) | Esquema completo: tablas, claves, relaciones N:M, CHECK de coherencia CVSS e índices |
+| [`data.sql`](data.sql) | Datos iniciales en una sola transacción: 3 roles, 3 usuarios (BCrypt), 10 activos, 23 vulnerabilidades, relación N:M, histórico CVSS, evidencias y auditoría |
+
+Hay **dos formas equivalentes** de crear la base de datos:
+
+1. **Automática (recomendada):** al arrancar el backend, Flyway aplica las migraciones de
+   [`backend/src/main/resources/db/migration`](../backend/src/main/resources/db/migration)
+   (`V1__schema.sql` = `schema.sql`; `V2__seed_security.sql` = roles y usuarios) y el importador
+   transaccional carga `data/assets.json` y `data/vulnerabilities_ok.json` (CU1).
+2. **Manual**, con `psql` sobre una base de datos vacía:
+   ```bash
+   psql -U vfu -d vulnfollowup -f database/schema.sql
+   psql -U vfu -d vulnfollowup -f database/data.sql
+   ```
+   Con Docker: `docker exec -i vfu-db psql -U vfu -d vulnfollowup < database/schema.sql` (y lo mismo con `data.sql`).
+
+Las dos dan el mismo resultado. El test `SqlScriptsSyncTest` comprueba que `schema.sql` es idéntico a la migración de Flyway y que `data.sql` contiene todos los registros de los JSON.
 
 ## Modelo entidad-relación
 

@@ -3,9 +3,9 @@
 This is the contract shared by the web client (Angular) and the Android app.
 Both clients talk **only** to this API; they never access the database.
 
-- Base URL (local): `http://localhost:8080`
-- Android emulator: `http://10.0.2.2:8080`
-- Interactive docs (Swagger UI): `http://localhost:8080/swagger-ui.html`
+- Base URL (local): `https://localhost:8443` (HTTPS only, self-signed certificate)
+- Android emulator: `https://10.0.2.2:8443` (the certificate includes this IP)
+- Interactive docs (Swagger UI): `https://localhost:8443/swagger-ui.html`
 - Format: JSON, UTF-8. Dates `YYYY-MM-DD`, timestamps ISO-8601.
 
 Status legend: ✅ implemented · 🔜 planned (shape agreed, use mock data until it is ready)
