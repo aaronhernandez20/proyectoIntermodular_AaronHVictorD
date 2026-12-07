@@ -3,10 +3,14 @@ package com.vulnfollowup.bootstrap;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vulnfollowup.dto.AssetDTOs.AssetRequest;
+import com.vulnfollowup.entity.Asset;
+import com.vulnfollowup.entity.IctProvider;
+import com.vulnfollowup.entity.IctProvider.Criticality;
 import com.vulnfollowup.importer.ImportValidationException;
 import com.vulnfollowup.importer.VulnerabilityImportRecord;
 import com.vulnfollowup.importer.VulnerabilityImporter;
 import com.vulnfollowup.repository.AssetRepository;
+import com.vulnfollowup.repository.IctProviderRepository;
 import com.vulnfollowup.repository.VulnerabilityRepository;
 import com.vulnfollowup.service.AssetService;
 import jakarta.validation.ConstraintViolation;
@@ -23,8 +27,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.Set;
 
 // CU1 - Preparar el entorno.
@@ -48,6 +56,8 @@ public class InitialDataLoader implements ApplicationRunner {
     private final VulnerabilityRepository vulnerabilityRepository;
     private final VulnerabilityImporter vulnerabilityImporter;
     private final Path vulnerabilitiesFile;
+    private final IctProviderRepository providerRepository;
+    private final Path providersFile;
     // Transacción programática: @Transactional no funciona en métodos llamados desde la
     // propia clase (la llamada no pasa por el proxy de Spring), así que la abrimos a mano.
     private final TransactionTemplate transaction;
@@ -58,6 +68,8 @@ public class InitialDataLoader implements ApplicationRunner {
                              VulnerabilityRepository vulnerabilityRepository,
                              VulnerabilityImporter vulnerabilityImporter,
                              @Value("${vulnfollowup.data.vulnerabilities-file}") String vulnerabilitiesFile,
+                             IctProviderRepository providerRepository,
+                             @Value("${vulnfollowup.data.providers-file}") String providersFile,
                              PlatformTransactionManager transactionManager) {
         this.transaction = new TransactionTemplate(transactionManager);
         this.assetRepository = assetRepository;
@@ -68,14 +80,72 @@ public class InitialDataLoader implements ApplicationRunner {
         this.vulnerabilityRepository = vulnerabilityRepository;
         this.vulnerabilityImporter = vulnerabilityImporter;
         this.vulnerabilitiesFile = Path.of(vulnerabilitiesFile);
+        this.providerRepository = providerRepository;
+        this.providersFile = Path.of(providersFile);
     }
 
-    // Orden de CU1: primero los activos y después las vulnerabilidades, que los referencian.
+    // Orden de CU1: activos -> proveedores TIC (se enlazan a sus activos) -> vulnerabilidades.
     // Cada carga va en su propia transacción.
     @Override
     public void run(ApplicationArguments args) throws IOException {
         loadAssets();
+        loadProviders();
         loadVulnerabilities();
+    }
+
+    // Registro de un proveedor en data/providers.json: los activos van por nombre
+    public record ProviderSeed(String name, String serviceProvided, Criticality criticality, String contractRef,
+                        LocalDate contractEnd, LocalDate nextReviewDate, String contactName,
+                        String contactEmail, List<String> assets) {
+    }
+
+    // Carga data/providers.json (SGE / DORA). Igual que los activos: se comprueba todo antes
+    // de guardar y, si un proveedor nombra un activo que no existe, no se guarda ninguno.
+    void loadProviders() throws IOException {
+        if (providerRepository.count() > 0) {
+            log.info("CU1: ya hay proveedores TIC en la BD, no se carga {}", providersFile);
+            return;
+        }
+        if (!Files.exists(providersFile)) {
+            log.warn("CU1: no se encuentra el fichero de proveedores {} (configurable con PROVIDERS_FILE)",
+                    providersFile.toAbsolutePath());
+            return;
+        }
+        List<ProviderSeed> providers = objectMapper.readValue(providersFile.toFile(), new TypeReference<>() {
+        });
+        Map<String, Asset> assetsByName = assetRepository.findAll().stream()
+                .collect(Collectors.toMap(Asset::getName, Function.identity()));
+
+        List<String> errors = new ArrayList<>();
+        for (int i = 0; i < providers.size(); i++) {
+            ProviderSeed p = providers.get(i);
+            if (p.name() == null || p.name().isBlank() || p.serviceProvided() == null || p.criticality() == null) {
+                errors.add("registro " + (i + 1) + ": name, serviceProvided y criticality son obligatorios");
+            }
+            for (String asset : p.assets() == null ? List.<String>of() : p.assets()) {
+                if (!assetsByName.containsKey(asset)) {
+                    errors.add("registro " + (i + 1) + ": el activo '" + asset + "' no existe");
+                }
+            }
+        }
+        if (!errors.isEmpty()) {
+            errors.forEach(e -> log.error("CU1: {} -> {}", providersFile.getFileName(), e));
+            log.error("CU1: {} tiene {} error(es); no se ha cargado ningún proveedor",
+                    providersFile.getFileName(), errors.size());
+            return;
+        }
+
+        transaction.executeWithoutResult(status -> providers.forEach(p -> {
+            IctProvider provider = new IctProvider(p.name(), p.serviceProvided(), p.criticality());
+            provider.update(p.name(), p.serviceProvided(), p.criticality(), p.contractRef(), p.contractEnd(),
+                    p.nextReviewDate(), p.contactName(), p.contactEmail(), true);
+            IctProvider saved = providerRepository.save(provider);
+            if (p.assets() != null) {
+                p.assets().forEach(name -> assetRepository.findByNameIgnoreCase(name)
+                        .ifPresent(a -> a.setProvider(saved)));
+            }
+        }));
+        log.info("CU1: cargados {} proveedores TIC desde {}", providers.size(), providersFile.getFileName());
     }
 
     // Carga data/vulnerabilities_ok.json (>= 20 registros) con el importador transaccional.

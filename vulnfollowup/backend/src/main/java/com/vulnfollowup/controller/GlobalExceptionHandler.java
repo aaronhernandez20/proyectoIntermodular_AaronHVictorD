@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -69,6 +71,20 @@ public class GlobalExceptionHandler {
     }
 
     // Parámetro de consulta inválido (p. ej. ordenar por un campo que no existe)
+    // Importación asíncrona: falta el campo 'file' del multipart -> 400
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> handleMissingPart(MissingServletRequestPartException ex) {
+        return body(HttpStatus.BAD_REQUEST, "Falta el fichero en el campo '" + ex.getRequestPartName() + "'");
+    }
+
+    // Fichero mayor que spring.servlet.multipart.max-file-size -> 413
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    public Map<String, Object> handleTooLarge(MaxUploadSizeExceededException ex) {
+        return body(HttpStatus.PAYLOAD_TOO_LARGE, "El fichero supera el tamaño máximo permitido (2 MB)");
+    }
+
     @ExceptionHandler(PropertyReferenceException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> badProperty(PropertyReferenceException ex) {

@@ -7,14 +7,15 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-// Proveedor TIC (SGE / DORA). En la Fase 1 solo se mapea la entidad porque el activo
-// la referencia; los endpoints, la regla "en riesgo" y el informe van en la Fase 3.
+// Proveedor TIC (SGE / DORA): quién presta cada activo, su criticidad, el contrato y la fecha
+// de revisión periódica. Lo gestiona solo ADMIN; ANALYST y VIEWER consultan.
 @Entity
 @Table(name = "ict_provider")
 public class IctProvider {
@@ -65,6 +66,32 @@ public class IctProvider {
     protected IctProvider() {
     }
 
+    public IctProvider(String name, String serviceProvided, Criticality criticality) {
+        this.name = name;
+        this.serviceProvided = serviceProvided;
+        this.criticality = criticality;
+    }
+
+    // Toda la modificación pasa por aquí (la entidad controla sus propios cambios)
+    public void update(String name, String serviceProvided, Criticality criticality, String contractRef,
+                       LocalDate contractEnd, LocalDate nextReviewDate, String contactName, String contactEmail,
+                       boolean active) {
+        this.name = name;
+        this.serviceProvided = serviceProvided;
+        this.criticality = criticality;
+        this.contractRef = contractRef;
+        this.contractEnd = contractEnd;
+        this.nextReviewDate = nextReviewDate;
+        this.contactName = contactName;
+        this.contactEmail = contactEmail;
+        this.active = active;
+    }
+
+    @PreUpdate
+    void touch() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
     public Long getId() {
         return id;
     }
@@ -107,5 +134,13 @@ public class IctProvider {
 
     public Long getVersion() {
         return version;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 }

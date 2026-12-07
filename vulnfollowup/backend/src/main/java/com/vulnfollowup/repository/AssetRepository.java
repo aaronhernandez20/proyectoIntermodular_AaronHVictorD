@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
+import java.util.Optional;
 
 // JpaSpecificationExecutor permite combinar filtros opcionales en una sola consulta
 // (si el filtro no llega, simplemente no se añade al WHERE). Es la misma técnica
@@ -22,6 +23,11 @@ public interface AssetRepository extends JpaRepository<Asset, Long>, JpaSpecific
     @Override
     @EntityGraph(attributePaths = "provider")
     List<Asset> findAll(Specification<Asset> spec, Sort sort);
+
+    // Activos que presta un proveedor TIC
+    List<Asset> findByProviderIdOrderByNameAsc(Long providerId);
+
+    Optional<Asset> findByNameIgnoreCase(String name);
 
     boolean existsByNameIgnoreCase(String name);
 

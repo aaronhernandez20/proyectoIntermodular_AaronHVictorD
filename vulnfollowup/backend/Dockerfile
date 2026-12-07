@@ -14,5 +14,5 @@ WORKDIR /app
 RUN useradd --system --uid 1001 vfu
 COPY --from=build /src/target/*.jar app.jar
 USER vfu
-EXPOSE 8080
+EXPOSE 8443
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
