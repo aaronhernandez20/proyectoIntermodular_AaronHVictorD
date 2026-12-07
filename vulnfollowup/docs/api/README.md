@@ -332,56 +332,118 @@ Counts are calculated by the database (`GROUP BY`). All keys are always present 
 
 ---
 
-## 6. ICT providers (DORA) 🔜
+## 6. ICT providers (DORA) ✅
 
-`criticality`: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`
+`criticality`: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. Everybody can read; **only ADMIN** creates and edits
+(an ANALYST gets `403`). Six providers are loaded at start-up from `data/providers.json`.
 
-### `GET /api/providers`
+**"At risk" rule** (`atRisk` + `riskReasons`), checked every time a provider is read:
+
+- **R1.** A `HIGH` or `CRITICAL` provider has a `CRITICAL` vulnerability still `OPEN` or `PENDING_REMEDIATION` in one of its assets.
+- **R2.** `nextReviewDate` is already in the past (any criticality).
+
+### ✅ `GET /api/providers` · `GET /api/providers/{id}`
 ```json
 [
   {
     "id": 1,
     "name": "HostingSur S.L.",
-    "serviceProvided": "Cloud hosting",
-    "criticality": "HIGH",
-    "contractRef": "CTR-2025-014",
-    "nextReviewDate": "2027-03-01",
-    "contactName": "Laura Gómez",
+    "serviceProvided": "Alojamiento cloud de la API de pagos y del portal web",
+    "criticality": "CRITICAL",
+    "contractRef": "HS-2025-014",
+    "contractEnd": "2027-06-30",
+    "nextReviewDate": "2027-03-15",
+    "contactName": "Laura Méndez",
     "contactEmail": "soporte@hostingsur.example",
+    "active": true,
     "atRisk": true,
-    "assets": [{ "id": 1, "name": "API de pagos" }]
+    "riskReasons": ["Vulnerabilidad crítica CVE-2022-22965 (CVSS 9.8) sigue PENDING_REMEDIATION en API de pagos, API de pagos (preproducción)"],
+    "assets": [
+      { "id": 1, "name": "API de pagos" },
+      { "id": 9, "name": "API de pagos (preproducción)" },
+      { "id": 2, "name": "Portal web de clientes" }
+    ],
+    "version": 0
   }
 ]
 ```
 
-### `POST /api/providers` · `PUT /api/providers/{id}` (ADMIN only)
-Same fields as above, without `id`, `atRisk` and `assets`. Assets are linked with `"assetIds": [1, 4]`.
+### ✅ `POST /api/providers` (ADMIN) → `201` · `PUT /api/providers/{id}` (ADMIN) → `200`
+```json
+{
+  "name": "CloudNorte S.L.",
+  "serviceProvided": "Copias de seguridad externas",
+  "criticality": "HIGH",
+  "contractRef": "CN-2026-001",
+  "contractEnd": "2028-01-31",
+  "nextReviewDate": "2027-06-30",
+  "contactName": "Iván Ruiz",
+  "contactEmail": "soporte@cloudnorte.example",
+  "active": true,
+  "assetIds": [5],
+  "version": 0
+}
+```
+- Required: `name`, `serviceProvided`, `criticality`. `contactEmail` must be a valid e-mail.
+- `assetIds`: the assets this provider serves. It **replaces** the previous list (`[]` = no assets; omit it to leave them as they are). Unknown id → `400`.
+- `version` is required in `PUT` (the one read in the `GET`). Different version → `409` (someone else edited it).
+- Duplicate name (case-insensitive) → `409`.
 
-### `GET /api/providers/{id}/report`
-Pending vulnerabilities of the provider's assets, most severe first:
+### ✅ `GET /api/providers/{id}/report`
+Pending vulnerabilities (`OPEN` + `PENDING_REMEDIATION`) of the provider's assets, most severe first.
+It is a hand-written SQL query run with **JDBC** (`JdbcPendingVulnerabilityDao`).
 ```json
 {
   "provider": "HostingSur S.L.",
-  "criticality": "HIGH",
+  "criticality": "CRITICAL",
+  "nextReviewDate": "2027-03-15",
   "atRisk": true,
-  "riskReasons": ["Critical vulnerability VFU-0012 still PENDING_REMEDIATION"],
+  "riskReasons": ["Vulnerabilidad crítica CVE-2022-22965 (CVSS 9.8) sigue PENDING_REMEDIATION en API de pagos, API de pagos (preproducción)"],
+  "pendingCount": 7,
   "pending": [
-    { "code": "VFU-0012", "title": "...", "cvssScore": 9.8, "severity": "CRITICAL",
-      "status": "PENDING_REMEDIATION", "asset": "API de pagos", "targetDate": "2026-12-05" }
-  ]
+    { "code": "CVE-2022-22965", "title": "Spring4Shell: ejecución remota de código en Spring Framework",
+      "cvssScore": 9.8, "severity": "CRITICAL", "status": "PENDING_REMEDIATION", "targetDate": "2026-12-10",
+      "overdue": false, "assignee": "Ana Analista", "assets": "API de pagos, API de pagos (preproducción)" }
+  ],
+  "generatedAt": "2026-12-07T19:30:00Z"
 }
 ```
 
 ---
 
-## 7. Imports and reports 🔜
+## 7. Imports and reports
 
-| Method | Path | Use |
-|---|---|---|
-| `POST` | `/api/imports/vulnerabilities` | Upload a JSON file (multipart, field `file`). Runs in the background and returns `202` with `{ "jobId": "..." }` |
-| `GET` | `/api/imports/{jobId}` | `{ "status": "RUNNING|DONE|FAILED", "imported": 20, "errors": ["record 15: vector does not match version"] }`. If one record fails, nothing is saved (rollback). |
-| `POST` | `/api/reports` | Generates the CSV/HTML report through an external process and returns `202` with `{ "jobId": "..." }` |
-| `GET` | `/api/reports/{jobId}` | Status, plus a download link when it is done |
+### ✅ `POST /api/imports/vulnerabilities` (ADMIN, ANALYST)
+Upload a JSON file with the same format as `data/vulnerabilities_ok.json` (multipart, field `file`, max 2 MB).
+The import runs **in the background** (`ExecutorService`) and the answer is immediate:
+`202 Accepted`, header `Location: /api/imports/{jobId}` and the job snapshot.
+
+```bash
+curl -k -H "Authorization: Bearer $TOKEN" -F "file=@data/vulnerabilities_with_errors.json" \
+     https://localhost:8443/api/imports/vulnerabilities
+```
+
+### ✅ `GET /api/imports/{jobId}` (ADMIN, ANALYST)
+```json
+{
+  "jobId": "7f0c…", "fileName": "vulnerabilities_with_errors.json", "requestedBy": "analyst",
+  "status": "FAILED", "imported": 0,
+  "errors": ["Registro 5 (VFU-0902): …", "…"],
+  "createdAt": "…", "startedAt": "…", "finishedAt": "…", "thread": "vfu-import-1"
+}
+```
+`status`: `PENDING` → `RUNNING` → `DONE` | `FAILED`. If one record fails, **nothing is saved** (rollback).
+Two imports never write at the same time (a fair `ReentrantLock` serialises them).
+
+### ✅ `GET /api/imports` · `GET /api/imports/stats` (ADMIN, ANALYST)
+The latest jobs (most recent first) and the shared counters:
+`{ "succeededImports": 3, "failedImports": 1, "importedRecords": 46, "jobsInMemory": 4 }`.
+
+### ✅ `GET /api/reports/pending` (any role)
+Same rows as `pending` in the provider report, but for the whole company (JDBC query without filter).
+
+### 🔜 `POST /api/reports` · `GET /api/reports/{jobId}`
+CSV/HTML report generated by an external process (`ProcessBuilder`); returns `202` with a `jobId`.
 
 ---
 

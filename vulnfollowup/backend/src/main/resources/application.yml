@@ -19,6 +19,10 @@ server:
 spring:
   application:
     name: vulnfollowup-api
+  servlet:
+    multipart:               # subida de ficheros JSON para la importación asíncrona
+      max-file-size: 2MB
+      max-request-size: 2MB
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/vulnfollowup}
     username: ${DB_USER:vfu}
@@ -52,6 +56,9 @@ vulnfollowup:
     # CU1: ficheros iniciales. Solo se cargan si la tabla está vacía.
     assets-file: ${ASSETS_FILE:../data/assets.json}
     vulnerabilities-file: ${VULNERABILITIES_FILE:../data/vulnerabilities_ok.json}
+    providers-file: ${PROVIDERS_FILE:../data/providers.json}
+  imports:
+    threads: ${IMPORT_THREADS:2}   # hilos del ExecutorService de importaciones
 
 management:
   endpoints:

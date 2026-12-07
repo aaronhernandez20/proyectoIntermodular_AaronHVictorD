@@ -3,6 +3,7 @@
 -- Datos iniciales (sintéticos o públicos) para una base de datos recién creada con schema.sql:
 --   * 3 roles y 3 usuarios de prueba (contraseñas con hash BCrypt)
 --   * 10 activos            (mismo contenido que data/assets.json)
+--   * 6 proveedores TIC     (mismo contenido que data/providers.json) y sus activos
 --   * 23 vulnerabilidades   (mismo contenido que data/vulnerabilities_ok.json:
 --                            11 CVE reales verificadas en NVD + 12 sintéticas)
 --   * relación N:M vulnerabilidad-activo, histórico CVSS inicial y evidencias
@@ -15,6 +16,8 @@
 -- que carga el backend en CU1. El test SqlScriptsSyncTest lo comprueba.
 -- =====================================================================
 \set ON_ERROR_STOP on
+-- El fichero está en UTF-8 (acentos y ñ): así psql no depende de la codificación de la consola de Windows
+SET client_encoding = 'UTF8';
 BEGIN;
 
 -- ---------- Roles y usuarios ----------
@@ -40,6 +43,29 @@ INSERT INTO asset (name, type, owner, environment, exposure) VALUES
   ('Servicio de logs centralizados', 'SERVER', 'Equipo Seguridad', 'PRODUCTION', 'INTERNAL'),
   ('API de pagos (preproducción)', 'API', 'Equipo Pagos', 'STAGING', 'INTERNAL'),
   ('Entorno de pruebas QA', 'WEB_APP', 'Equipo QA', 'TEST', 'INTERNAL');
+
+-- ---------- Proveedores TIC (data/providers.json) ----------
+INSERT INTO ict_provider (name, service_provided, criticality, contract_ref, contract_end, next_review_date, contact_name, contact_email) VALUES
+  ('HostingSur S.L.', 'Alojamiento cloud de la API de pagos y del portal web', 'CRITICAL', 'HS-2025-014', DATE '2027-06-30', DATE '2027-03-15', 'Laura Méndez', 'soporte@hostingsur.example'),
+  ('RedSegura Comunicaciones S.A.', 'VPN corporativa y conectividad entre sedes', 'HIGH', 'RS-2024-007', DATE '2027-12-31', DATE '2026-10-31', 'Andrés Gil', 'noc@redsegura.example'),
+  ('MailCloud Ibérica S.L.', 'Correo corporativo gestionado', 'HIGH', 'MC-2025-031', DATE '2028-01-31', DATE '2027-05-01', 'Sonia Prieto', 'cuentas@mailcloud.example'),
+  ('DataCustodia S.A.', 'Administración y copias de la base de datos de clientes', 'CRITICAL', 'DC-2023-102', DATE '2027-09-30', DATE '2027-02-28', 'Marcos Rey', 'dba@datacustodia.example'),
+  ('LogStream Analytics S.L.', 'Plataforma SaaS de logs centralizados', 'MEDIUM', 'LS-2025-003', DATE '2027-03-31', DATE '2026-11-15', 'Elena Torres', 'help@logstream.example'),
+  ('QA Testing Partners S.L.', 'Mantenimiento del entorno de pruebas', 'LOW', 'QA-2026-001', DATE '2027-12-31', DATE '2027-09-01', 'Pablo Sanz', 'qa@qatesting.example');
+
+-- Activos que presta cada proveedor (N:1)
+UPDATE asset SET provider_id = (SELECT id FROM ict_provider WHERE name = 'HostingSur S.L.')
+ WHERE name IN ('API de pagos', 'Portal web de clientes', 'API de pagos (preproducción)');
+UPDATE asset SET provider_id = (SELECT id FROM ict_provider WHERE name = 'RedSegura Comunicaciones S.A.')
+ WHERE name IN ('VPN corporativa');
+UPDATE asset SET provider_id = (SELECT id FROM ict_provider WHERE name = 'MailCloud Ibérica S.L.')
+ WHERE name IN ('Servidor de correo');
+UPDATE asset SET provider_id = (SELECT id FROM ict_provider WHERE name = 'DataCustodia S.A.')
+ WHERE name IN ('Base de datos de clientes');
+UPDATE asset SET provider_id = (SELECT id FROM ict_provider WHERE name = 'LogStream Analytics S.L.')
+ WHERE name IN ('Servicio de logs centralizados');
+UPDATE asset SET provider_id = (SELECT id FROM ict_provider WHERE name = 'QA Testing Partners S.L.')
+ WHERE name IN ('Entorno de pruebas QA');
 
 -- ---------- Vulnerabilidades (data/vulnerabilities_ok.json) ----------
 INSERT INTO vulnerability (code, title, description, published_date, status, cvss_version, cvss_vector,

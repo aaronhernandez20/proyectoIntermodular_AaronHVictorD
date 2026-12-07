@@ -1,0 +1,68 @@
+[
+  {
+    "name": "HostingSur S.L.",
+    "serviceProvided": "Alojamiento cloud de la API de pagos y del portal web",
+    "criticality": "CRITICAL",
+    "contractRef": "HS-2025-014",
+    "contractEnd": "2027-06-30",
+    "nextReviewDate": "2027-03-15",
+    "contactName": "Laura Méndez",
+    "contactEmail": "soporte@hostingsur.example",
+    "assets": ["API de pagos", "Portal web de clientes", "API de pagos (preproducción)"]
+  },
+  {
+    "name": "RedSegura Comunicaciones S.A.",
+    "serviceProvided": "VPN corporativa y conectividad entre sedes",
+    "criticality": "HIGH",
+    "contractRef": "RS-2024-007",
+    "contractEnd": "2027-12-31",
+    "nextReviewDate": "2026-10-31",
+    "contactName": "Andrés Gil",
+    "contactEmail": "noc@redsegura.example",
+    "assets": ["VPN corporativa"]
+  },
+  {
+    "name": "MailCloud Ibérica S.L.",
+    "serviceProvided": "Correo corporativo gestionado",
+    "criticality": "HIGH",
+    "contractRef": "MC-2025-031",
+    "contractEnd": "2028-01-31",
+    "nextReviewDate": "2027-05-01",
+    "contactName": "Sonia Prieto",
+    "contactEmail": "cuentas@mailcloud.example",
+    "assets": ["Servidor de correo"]
+  },
+  {
+    "name": "DataCustodia S.A.",
+    "serviceProvided": "Administración y copias de la base de datos de clientes",
+    "criticality": "CRITICAL",
+    "contractRef": "DC-2023-102",
+    "contractEnd": "2027-09-30",
+    "nextReviewDate": "2027-02-28",
+    "contactName": "Marcos Rey",
+    "contactEmail": "dba@datacustodia.example",
+    "assets": ["Base de datos de clientes"]
+  },
+  {
+    "name": "LogStream Analytics S.L.",
+    "serviceProvided": "Plataforma SaaS de logs centralizados",
+    "criticality": "MEDIUM",
+    "contractRef": "LS-2025-003",
+    "contractEnd": "2027-03-31",
+    "nextReviewDate": "2026-11-15",
+    "contactName": "Elena Torres",
+    "contactEmail": "help@logstream.example",
+    "assets": ["Servicio de logs centralizados"]
+  },
+  {
+    "name": "QA Testing Partners S.L.",
+    "serviceProvided": "Mantenimiento del entorno de pruebas",
+    "criticality": "LOW",
+    "contractRef": "QA-2026-001",
+    "contractEnd": "2027-12-31",
+    "nextReviewDate": "2027-09-01",
+    "contactName": "Pablo Sanz",
+    "contactEmail": "qa@qatesting.example",
+    "assets": ["Entorno de pruebas QA"]
+  }
+]

@@ -48,7 +48,7 @@ docker compose up --build
 The certificate is self-signed, so the browser shows a warning the first time: choose *Advanced → Continue to localhost*. In Postman, turn off *SSL certificate verification* in Settings (or add `certs/vulnfollowup.p12` as a client certificate).
 The certificate file and its password are never committed to Git (`certs/` and `.env` are in `.gitignore`).
 
-On start-up the backend creates the database with Flyway and loads `data/assets.json` and `data/vulnerabilities_ok.json` (use case CU1). The same schema and data are also available as plain SQL scripts: `database/schema.sql` and `database/data.sql`.
+On start-up the backend creates the database with Flyway and loads `data/assets.json`, `data/providers.json` and `data/vulnerabilities_ok.json` (use case CU1). The same schema and data are also available as plain SQL scripts: `database/schema.sql` and `database/data.sql`.
 
 To run the backend without HTTPS (only for debugging), set `SSL_ENABLED=false` and `SERVER_PORT=8080`.
 
