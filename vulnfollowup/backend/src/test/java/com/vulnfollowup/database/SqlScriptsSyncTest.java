@@ -35,7 +35,7 @@ class SqlScriptsSyncTest {
     }
 
     @Test
-    void dataSqlContieneTodosLosActivosYVulnerabilidadesDeLosJson() throws IOException {
+    void dataSqlContieneTodosLosActivosProveedoresYVulnerabilidadesDeLosJson() throws IOException {
         String data = read("database/data.sql");
         ObjectMapper mapper = new ObjectMapper();
 
@@ -46,6 +46,12 @@ class SqlScriptsSyncTest {
         assertThat(vulns.size()).isGreaterThanOrEqualTo(20);
         for (JsonNode v : vulns) {
             assertThat(data).contains("'" + v.get("code").asText() + "'");
+        }
+        // Proveedores TIC y el enlace con los activos que prestan
+        for (JsonNode p : mapper.readTree(ROOT.resolve("data/providers.json").toFile())) {
+            String name = "'" + p.get("name").asText().replace("'", "''") + "'";
+            assertThat(data).contains(name)
+                    .contains("UPDATE asset SET provider_id = (SELECT id FROM ict_provider WHERE name = " + name + ")");
         }
         // Todo en una transacción y parando en el primer error
         assertThat(data).contains("ON_ERROR_STOP on").contains("BEGIN;").contains("COMMIT;");

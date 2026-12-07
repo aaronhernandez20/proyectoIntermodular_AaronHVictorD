@@ -38,6 +38,7 @@ services:
       SSL_KEYSTORE_PASSWORD: ${SSL_KEYSTORE_PASSWORD:?Define SSL_KEYSTORE_PASSWORD en el fichero .env}
       ASSETS_FILE: /app/data/assets.json
       VULNERABILITIES_FILE: /app/data/vulnerabilities_ok.json
+      PROVIDERS_FILE: /app/data/providers.json
     volumes:
       - ./data:/app/data:ro          # ficheros iniciales de CU1 (solo lectura)
       - ./certs:/app/certs:ro        # certificado SSL local (no está en Git)
