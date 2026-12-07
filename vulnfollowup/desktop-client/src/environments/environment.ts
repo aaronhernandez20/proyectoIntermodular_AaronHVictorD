@@ -4,8 +4,9 @@
 
 export const environment = {
   production: false,
-  // Backend running locally (docker compose, see root README)
-  apiUrl: 'http://localhost:8080/api',
+  // Backend running locally over HTTPS (docker compose, see root README).
+  // The self-signed certificate must be accepted once in the browser: https://localhost:8443/actuator/health
+  apiUrl: 'https://localhost:8443/api',
   defaultLang: 'es',
 };
 

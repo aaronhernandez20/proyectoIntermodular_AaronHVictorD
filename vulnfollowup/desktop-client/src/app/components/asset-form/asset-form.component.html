@@ -1,0 +1,136 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      <h2 class="modal-title">{{ (isEdit ? 'assets.editTitle' : 'assets.newTitle') | translate }}</h2>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">{{ 'common.cancel' | translate }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <ion-input
+      formControlName="name"
+      fill="outline"
+      labelPlacement="floating"
+      [label]="('assets.fields.name' | translate) + ' *'"
+      aria-describedby="name-error"
+      [attr.aria-invalid]="showError('name')"
+    ></ion-input>
+    @if (showError('name')) {
+      <ion-note id="name-error" color="danger" class="field-error">
+        {{ serverErrors().name ?? ('validation.required' | translate) }}
+      </ion-note>
+    }
+
+    <div class="row">
+      <div class="col">
+        <ion-select
+          formControlName="type"
+          fill="outline"
+          labelPlacement="floating"
+          interface="popover"
+          [label]="('assets.fields.type' | translate) + ' *'"
+          aria-describedby="type-error"
+        >
+          @for (t of types; track t) {
+            <ion-select-option [value]="t">{{ 'assetType.' + t | translate }}</ion-select-option>
+          }
+        </ion-select>
+        @if (showError('type')) {
+          <ion-note id="type-error" color="danger" class="field-error">{{ 'validation.required' | translate }}</ion-note>
+        }
+      </div>
+
+      <div class="col">
+        <ion-select
+          formControlName="environment"
+          fill="outline"
+          labelPlacement="floating"
+          interface="popover"
+          [label]="('assets.fields.environment' | translate) + ' *'"
+          aria-describedby="environment-error"
+        >
+          @for (e of environments; track e) {
+            <ion-select-option [value]="e">{{ 'environment.' + e | translate }}</ion-select-option>
+          }
+        </ion-select>
+        @if (showError('environment')) {
+          <ion-note id="environment-error" color="danger" class="field-error">{{ 'validation.required' | translate }}</ion-note>
+        }
+      </div>
+    </div>
+
+    <ion-input
+      formControlName="owner"
+      fill="outline"
+      labelPlacement="floating"
+      [label]="('assets.fields.owner' | translate) + ' *'"
+      [helperText]="'assets.ownerHelp' | translate"
+      aria-describedby="owner-error"
+      [attr.aria-invalid]="showError('owner')"
+    ></ion-input>
+    @if (showError('owner')) {
+      <ion-note id="owner-error" color="danger" class="field-error">
+        {{ serverErrors().owner ?? ('validation.required' | translate) }}
+      </ion-note>
+    }
+
+    <div class="row">
+      <div class="col">
+        <ion-select
+          formControlName="exposure"
+          fill="outline"
+          labelPlacement="floating"
+          interface="popover"
+          [label]="'assets.fields.exposure' | translate"
+        >
+          @for (x of exposures; track x) {
+            <ion-select-option [value]="x">{{ 'exposure.' + x | translate }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+
+      <div class="col">
+        @if (isEdit) {
+          <ion-select
+            formControlName="status"
+            fill="outline"
+            labelPlacement="floating"
+            interface="popover"
+            [label]="'assets.fields.status' | translate"
+          >
+            <ion-select-option value="ACTIVE">{{ 'assetStatus.ACTIVE' | translate }}</ion-select-option>
+            <ion-select-option value="INACTIVE">{{ 'assetStatus.INACTIVE' | translate }}</ion-select-option>
+          </ion-select>
+        } @else {
+          <ion-input
+            formControlName="providerName"
+            fill="outline"
+            labelPlacement="floating"
+            [label]="'assets.fields.provider' | translate"
+            [helperText]="'assets.providerHelp' | translate"
+          ></ion-input>
+        }
+      </div>
+    </div>
+
+    @if (formError(); as key) {
+      <ion-note color="danger" class="form-error" role="alert">{{ key | translate }}</ion-note>
+    }
+
+    <div class="actions">
+      <ion-button fill="outline" type="button" (click)="cancel()">{{ 'common.cancel' | translate }}</ion-button>
+      <ion-button type="submit" [disabled]="saving()">
+        @if (saving()) {
+          <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          <span class="sr-only">{{ 'common.saving' | translate }}</span>
+        } @else {
+          {{ 'common.save' | translate }}
+        }
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

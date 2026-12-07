@@ -6,7 +6,7 @@ import { AuthService } from '../services/auth.service';
 
 /**
  * Turns HTTP errors into messages the user understands.
- * 400 errors are not shown here: each form shows them next to the field.
+ * 400 and 409 errors are not shown here: each form shows them in context.
  */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
@@ -32,9 +32,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           case 404:
             notify.error('errors.notFound');
             break;
-          case 409:
-            notify.error('errors.conflict');
-            break;
+          // 400 and 409 are not shown here: each form shows them in context
+          // (field errors, duplicate name, record modified by another user).
           default:
             if (err.status >= 500) notify.error('errors.server');
         }

@@ -3,7 +3,15 @@
     "loading": "Cargando…",
     "logout": "Cerrar sesión",
     "changeLanguage": "Cambiar idioma a inglés",
-    "skipToContent": "Saltar al contenido principal"
+    "skipToContent": "Saltar al contenido principal",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "retry": "Reintentar",
+    "all": "Todos",
+    "actions": "Acciones",
+    "filters": "Filtros",
+    "clearFilters": "Quitar filtros"
   },
   "login": {
     "title": "Iniciar sesión",
@@ -61,7 +69,8 @@
     "forbiddenTitle": "Acceso denegado",
     "notFound": "El recurso solicitado no existe.",
     "conflict": "Otro usuario ha modificado este registro. Recarga los datos antes de guardar.",
-    "server": "Error del servidor. Inténtalo de nuevo más tarde."
+    "server": "Error del servidor. Inténtalo de nuevo más tarde.",
+    "validation": "Revisa los campos marcados."
   },
   "placeholder": {
     "title": "Sección en construcción",
@@ -70,5 +79,58 @@
     "assets": "Aquí irá la gestión de activos: alta, edición, desactivación y consulta.",
     "providers": "Aquí irá el registro de proveedores TIC y el informe de vulnerabilidades pendientes por proveedor.",
     "import": "Aquí irá la importación del fichero JSON de vulnerabilidades con el informe de errores."
+  },
+  "assets": {
+    "new": "Nuevo activo",
+    "newTitle": "Nuevo activo",
+    "editTitle": "Editar activo",
+    "fields": {
+      "name": "Nombre",
+      "type": "Tipo",
+      "owner": "Responsable",
+      "environment": "Entorno",
+      "exposure": "Exposición",
+      "status": "Estado",
+      "provider": "Proveedor TIC"
+    },
+    "ownerHelp": "Persona o equipo responsable del activo.",
+    "providerHelp": "Opcional. Se vincula si el proveedor ya existe.",
+    "searchOwner": "Buscar por responsable",
+    "count": "{{count}} activos",
+    "empty": "Todavía no hay activos registrados.",
+    "emptyFiltered": "Ningún activo coincide con los filtros.",
+    "loadError": "No se han podido cargar los activos.",
+    "created": "Activo creado correctamente.",
+    "updated": "Activo actualizado correctamente.",
+    "duplicate": "Ya existe un activo con ese nombre.",
+    "deactivate": "Desactivar",
+    "deactivateTitle": "Desactivar activo",
+    "deactivateMessage": "¿Seguro que quieres desactivar «{{name}}»? No se borra: queda como inactivo y se conserva su historial.",
+    "deactivated": "Activo «{{name}}» desactivado.",
+    "editAria": "Editar {{name}}",
+    "deactivateAria": "Desactivar {{name}}"
+  },
+  "assetType": {
+    "API": "API",
+    "SERVER": "Servidor",
+    "DATABASE": "Base de datos",
+    "WEB_APP": "Aplicación web",
+    "MOBILE_APP": "Aplicación móvil",
+    "NETWORK": "Red",
+    "OTHER": "Otro"
+  },
+  "environment": {
+    "PRODUCTION": "Producción",
+    "STAGING": "Preproducción",
+    "TEST": "Pruebas",
+    "DEVELOPMENT": "Desarrollo"
+  },
+  "exposure": {
+    "INTERNET": "Internet",
+    "INTERNAL": "Interna"
+  },
+  "assetStatus": {
+    "ACTIVE": "Activo",
+    "INACTIVE": "Inactivo"
   }
 }
