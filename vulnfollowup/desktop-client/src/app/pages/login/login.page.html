@@ -1,28 +1,51 @@
-<ion-content class="login-bg">
-  <main class="login-wrapper">
-    <ion-button
-      class="lang-btn"
-      fill="clear"
-      color="light"
-      (click)="lang.toggle()"
-      [attr.aria-label]="'common.changeLanguage' | translate"
-    >
-      <ion-icon slot="start" name="language-outline" aria-hidden="true"></ion-icon>
-      {{ lang.current() === 'es' ? 'EN' : 'ES' }}
-    </ion-button>
-
-    <ion-card class="login-card">
-      <ion-card-header>
-        <div class="brand">
-          <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
-          <span>VulnFollowUp</span>
+<ion-content>
+  <main class="login">
+    <!-- Presentation (only on desktop) -->
+    <section class="login__hero">
+      <div class="brand">
+        <span class="brand__badge" aria-hidden="true"><ion-icon name="shield-checkmark-outline"></ion-icon></span>
+        VulnFollowUp
+      </div>
+      <div>
+        <p class="login__claim">{{ 'login.claim' | translate }}</p>
+        <p class="login__lead">{{ 'login.lead' | translate }}</p>
+        <div class="login__tags">
+          <span class="pill">CVSS 3.1 / 4.0</span>
+          <span class="pill">DORA</span>
+          <span class="pill">HTTPS + JWT</span>
         </div>
-        <ion-card-title><h1>{{ 'login.title' | translate }}</h1></ion-card-title>
-        <ion-card-subtitle>{{ 'login.subtitle' | translate }}</ion-card-subtitle>
-      </ion-card-header>
+      </div>
+      <p class="login__note">{{ 'login.footer' | translate }}</p>
+    </section>
 
-      <ion-card-content>
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <!-- Form -->
+    <section class="login__panel">
+      <div class="login__toggles">
+        <ion-button
+          class="icon-btn"
+          fill="outline"
+          (click)="lang.toggle()"
+          [attr.aria-label]="'common.changeLanguage' | translate"
+        >
+          <ion-icon slot="start" name="language-outline" aria-hidden="true"></ion-icon>
+          {{ lang.current() === 'es' ? 'EN' : 'ES' }}
+        </ion-button>
+        <ion-button
+          class="icon-btn"
+          fill="outline"
+          (click)="theme.toggle()"
+          [attr.aria-label]="'common.darkMode' | translate"
+          [attr.aria-pressed]="theme.isDark()"
+        >
+          <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny-outline' : 'moon-outline'" aria-hidden="true"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="login__card">
+        <h1 class="login__title">{{ 'login.title' | translate }}</h1>
+        <p class="login__subtitle">{{ 'login.subtitle' | translate }}</p>
+
+        <form class="login__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <ion-input
             formControlName="username"
             fill="outline"
@@ -59,7 +82,7 @@
           }
 
           @if (errorKey(); as key) {
-            <ion-note color="danger" class="form-error" role="alert">{{ key | translate }}</ion-note>
+            <p class="form-error" role="alert">{{ key | translate }}</p>
           }
 
           <ion-button type="submit" expand="block" [disabled]="loading()">
@@ -72,9 +95,7 @@
             }
           </ion-button>
         </form>
-      </ion-card-content>
-    </ion-card>
-
-    <p class="footer-note">{{ 'login.footer' | translate }}</p>
+      </div>
+    </section>
   </main>
 </ion-content>

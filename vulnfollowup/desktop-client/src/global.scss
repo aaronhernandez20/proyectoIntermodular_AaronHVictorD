@@ -33,114 +33,11 @@
  */
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* Dark mode with a class: ThemeService adds .ion-palette-dark to <html> */
+@import "@ionic/angular/css/palettes/dark.class.css";
 /* @import '@ionic/angular/css/palettes/dark.system.css'; */
-/* Dark mode disabled for now: the palette is contrast-checked for light mode (docs/di/style-guide.md). */
-
-/* ===== Accessibility helpers (WCAG 2.1 AA) ===== */
-
-/* Text only for screen readers */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* "Skip to content" link: hidden until it receives keyboard focus (2.4.1) */
-.skip-link {
-  position: absolute;
-  left: 8px;
-  top: -60px;
-  z-index: 10000;
-  padding: 10px 16px;
-  background: var(--vfu-navy);
-  color: #fff;
-  border-radius: 6px;
-  font-weight: 600;
-  text-decoration: none;
-  &:focus {
-    top: 8px;
-  }
-}
 
 /*
- * Visible keyboard focus everywhere (2.4.7). Two-tone ring (amber + navy) so it reaches
- * the 3:1 non-text contrast (1.4.11) on light AND dark backgrounds.
+ * VulnFollowUp styles (Sass 7-1 pattern) are in src/scss/ and are loaded
+ * after this file from angular.json (src/scss/main.scss).
  */
-:focus-visible,
-ion-item.ion-focused,
-ion-button.ion-focused {
-  outline: 3px solid var(--vfu-focus);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--vfu-navy);
-}
-
-/* ===== Data tables (semantic <table> with <th scope>, WCAG 1.3.1) ===== */
-.table-wrapper {
-  overflow-x: auto;
-  background: #fff;
-  border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-
-  th,
-  td {
-    padding: 10px 14px;
-    text-align: left;
-    vertical-align: middle;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
-  thead th {
-    background: #f1f5f9;
-    color: var(--ion-color-medium);
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-  }
-
-  tbody th {
-    font-weight: 600;
-  }
-
-  tbody tr:hover {
-    background: #f8fafc;
-  }
-}
-
-/* ===== Form modals: wider on desktop ===== */
-ion-modal.form-modal {
-  --width: min(640px, 100vw);
-  --height: auto;
-  --max-height: 92vh;
-  --border-radius: 12px;
-}
-
-ion-modal.form-modal::part(content) {
-  max-height: 92vh;
-}
-
-ion-modal.form-modal .ion-page {
-  position: relative;
-  contain: content;
-}
-
-ion-modal.form-modal ion-content {
-  --overflow: auto;
-}
-
-ion-modal.form-modal .ion-page > ion-content {
-  min-height: 420px;
-}

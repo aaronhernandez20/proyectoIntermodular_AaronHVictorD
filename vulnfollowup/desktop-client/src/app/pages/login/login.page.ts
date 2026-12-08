@@ -4,11 +4,6 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import {
   IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
   IonContent,
   IonIcon,
   IonInput,
@@ -18,9 +13,10 @@ import {
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
-import { languageOutline, logInOutline, shieldCheckmarkOutline } from 'ionicons/icons';
+import { languageOutline, logInOutline, moonOutline, shieldCheckmarkOutline, sunnyOutline } from 'ionicons/icons';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
+import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-login',
@@ -28,11 +24,6 @@ import { LanguageService } from '../../core/services/language.service';
     ReactiveFormsModule,
     TranslatePipe,
     IonContent,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardSubtitle,
-    IonCardContent,
     IonInput,
     IonInputPasswordToggle,
     IonButton,
@@ -48,6 +39,7 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly lang = inject(LanguageService);
+  readonly theme = inject(ThemeService);
 
   readonly loading = signal(false);
   readonly submitted = signal(false);
@@ -60,7 +52,7 @@ export class LoginPage {
   });
 
   constructor() {
-    addIcons({ logInOutline, shieldCheckmarkOutline, languageOutline });
+    addIcons({ logInOutline, shieldCheckmarkOutline, languageOutline, moonOutline, sunnyOutline });
   }
 
   /** Error visible once the field has been touched (or after pressing the button). */

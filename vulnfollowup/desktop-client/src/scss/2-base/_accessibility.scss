@@ -1,0 +1,45 @@
+// =============================================================================
+// 2. BASE / _ACCESSIBILITY.SCSS
+// Ayudas de accesibilidad (WCAG 2.1 AA).
+// =============================================================================
+@use '../1-abstracts' as *;
+
+// Texto solo para lectores de pantalla
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Enlace "Saltar al contenido": oculto hasta que recibe el foco (2.4.1)
+.skip-link {
+  position: absolute;
+  left: $space-2;
+  top: -60px;
+  z-index: 10000;
+  padding: 10px $space-4;
+  background: var(--vfu-nav-from);
+  color: #fff;
+  border-radius: $radius-sm;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:focus {
+    top: $space-2;
+  }
+}
+
+// Foco visible de dos tonos (2.4.7 y 1.4.11), sobre fondo claro y oscuro
+:focus-visible,
+ion-item.ion-focused,
+ion-button.ion-focused {
+  outline: 3px solid var(--vfu-focus);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--vfu-focus-halo);
+}

@@ -1,163 +1,209 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
-    <ion-title><h1 class="page-title">{{ 'menu.assets' | translate }}</h1></ion-title>
-    @if (auth.canEdit()) {
-      <ion-buttons slot="end">
-        <ion-button fill="solid" color="primary" (click)="openForm()">
-          <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
-          {{ 'assets.new' | translate }}
-        </ion-button>
-      </ion-buttons>
-    }
-  </ion-toolbar>
-</ion-header>
-
-<ion-content class="ion-padding">
-  <!-- Filters (GET /api/assets?type=&environment=&status=&owner=) -->
-  <section class="filters" [attr.aria-label]="'common.filters' | translate">
-    <ion-select
-      class="filter"
-      fill="outline"
-      labelPlacement="stacked"
-      interface="popover"
-      [label]="'assets.fields.type' | translate"
-      [placeholder]="'common.all' | translate"
-      [value]="filters().type ?? ''"
-      (ionChange)="setFilter('type', $event.detail.value)"
-    >
-      <ion-select-option value="">{{ 'common.all' | translate }}</ion-select-option>
-      @for (t of types; track t) {
-        <ion-select-option [value]="t">{{ 'assetType.' + t | translate }}</ion-select-option>
-      }
-    </ion-select>
-
-    <ion-select
-      class="filter"
-      fill="outline"
-      labelPlacement="stacked"
-      interface="popover"
-      [label]="'assets.fields.environment' | translate"
-      [placeholder]="'common.all' | translate"
-      [value]="filters().environment ?? ''"
-      (ionChange)="setFilter('environment', $event.detail.value)"
-    >
-      <ion-select-option value="">{{ 'common.all' | translate }}</ion-select-option>
-      @for (e of environments; track e) {
-        <ion-select-option [value]="e">{{ 'environment.' + e | translate }}</ion-select-option>
-      }
-    </ion-select>
-
-    <ion-select
-      class="filter"
-      fill="outline"
-      labelPlacement="stacked"
-      interface="popover"
-      [label]="'assets.fields.status' | translate"
-      [placeholder]="'common.all' | translate"
-      [value]="filters().status ?? ''"
-      (ionChange)="setFilter('status', $event.detail.value)"
-    >
-      <ion-select-option value="">{{ 'common.all' | translate }}</ion-select-option>
-      <ion-select-option value="ACTIVE">{{ 'assetStatus.ACTIVE' | translate }}</ion-select-option>
-      <ion-select-option value="INACTIVE">{{ 'assetStatus.INACTIVE' | translate }}</ion-select-option>
-    </ion-select>
-
-    <ion-searchbar
-      class="filter search"
-      [placeholder]="'assets.searchOwner' | translate"
-      [attr.aria-label]="'assets.searchOwner' | translate"
-      [debounce]="400"
-      [value]="filters().owner ?? ''"
-      (ionInput)="setFilter('owner', $event.detail.value)"
-    ></ion-searchbar>
-
-    @if (hasFilters()) {
-      <ion-button fill="clear" size="small" (click)="clearFilters()">{{ 'common.clearFilters' | translate }}</ion-button>
-    }
-  </section>
-
-  <!-- States: loading / error / empty / data -->
-  @if (loading()) {
-    <div class="state" role="status">
-      <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
-      <span>{{ 'common.loading' | translate }}</span>
-    </div>
-  } @else if (loadError()) {
-    <div class="state" role="alert">
-      <p>{{ 'assets.loadError' | translate }}</p>
-      <ion-button fill="outline" (click)="load()">
-        <ion-icon slot="start" name="refresh-outline" aria-hidden="true"></ion-icon>
-        {{ 'common.retry' | translate }}
-      </ion-button>
-    </div>
-  } @else if (assets().length === 0) {
-    <div class="state">
-      <ion-icon name="server-outline" aria-hidden="true" class="state-icon"></ion-icon>
-      <p>{{ (hasFilters() ? 'assets.emptyFiltered' : 'assets.empty') | translate }}</p>
-    </div>
-  } @else {
-    <p class="count" aria-live="polite">{{ 'assets.count' | translate: { count: assets().length } }}</p>
-    <div class="table-wrapper">
-      <table class="data-table">
-        <caption class="sr-only">{{ 'menu.assets' | translate }}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ 'assets.fields.name' | translate }}</th>
-            <th scope="col">{{ 'assets.fields.type' | translate }}</th>
-            <th scope="col">{{ 'assets.fields.owner' | translate }}</th>
-            <th scope="col">{{ 'assets.fields.environment' | translate }}</th>
-            <th scope="col">{{ 'assets.fields.exposure' | translate }}</th>
-            <th scope="col">{{ 'assets.fields.provider' | translate }}</th>
-            <th scope="col">{{ 'assets.fields.status' | translate }}</th>
-            @if (auth.canEdit()) {
-              <th scope="col"><span class="sr-only">{{ 'common.actions' | translate }}</span></th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (a of assets(); track a.id) {
-            <tr [class.inactive]="a.status === 'INACTIVE'">
-              <th scope="row">{{ a.name }}</th>
-              <td>{{ 'assetType.' + a.type | translate }}</td>
-              <td>{{ a.owner }}</td>
-              <td>{{ 'environment.' + a.environment | translate }}</td>
-              <td>
-                <span class="tag" [class.tag-internet]="a.exposure === 'INTERNET'">{{ 'exposure.' + a.exposure | translate }}</span>
-              </td>
-              <td>{{ a.providerName ?? '—' }}</td>
-              <td>
-                <ion-chip class="status-chip" [class.status-active]="a.status === 'ACTIVE'">
-                  {{ 'assetStatus.' + a.status | translate }}
-                </ion-chip>
-              </td>
-              @if (auth.canEdit()) {
-                <td class="actions">
-                  <ion-button
-                    fill="clear"
-                    size="small"
-                    (click)="openForm(a)"
-                    [attr.aria-label]="'assets.editAria' | translate: { name: a.name }"
-                  >
-                    <ion-icon slot="icon-only" name="create-outline" aria-hidden="true"></ion-icon>
-                  </ion-button>
-                  @if (a.status === 'ACTIVE') {
-                    <ion-button
-                      fill="clear"
-                      size="small"
-                      color="danger"
-                      (click)="confirmDeactivate(a)"
-                      [attr.aria-label]="'assets.deactivateAria' | translate: { name: a.name }"
-                    >
-                      <ion-icon slot="icon-only" name="ban-outline" aria-hidden="true"></ion-icon>
-                    </ion-button>
-                  }
-                </td>
-              }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+<app-page-header titleKey="menu.assets">
+  @if (auth.canEdit()) {
+    <ion-button class="new-btn" (click)="openForm()" [attr.aria-label]="'assets.new' | translate">
+      <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
+      <span class="btn-label">{{ 'assets.new' | translate }}</span>
+    </ion-button>
   }
+</app-page-header>
+
+<ion-content>
+  <div class="page-content">
+    <!-- KPI cards: always about the whole inventory -->
+    <section class="kpi-grid" [attr.aria-label]="'assets.kpi.label' | translate">
+      <article class="kpi kpi--info">
+        <span class="kpi__icon" aria-hidden="true"><ion-icon name="server-outline"></ion-icon></span>
+        <div>
+          <span class="kpi__label">{{ 'assets.kpi.total' | translate }}</span>
+          <strong class="kpi__value">{{ allAssets() ? kpis().total : '—' }}</strong>
+          <span class="kpi__hint">{{ 'assets.kpi.totalHint' | translate: { active: kpis().active, inactive: kpis().inactive } }}</span>
+        </div>
+      </article>
+      <article class="kpi kpi--high">
+        <span class="kpi__icon" aria-hidden="true"><ion-icon name="globe-outline"></ion-icon></span>
+        <div>
+          <span class="kpi__label">{{ 'assets.kpi.internet' | translate }}</span>
+          <strong class="kpi__value">{{ allAssets() ? kpis().internet : '—' }}</strong>
+          <span class="kpi__hint">{{ 'assets.kpi.internetHint' | translate }}</span>
+        </div>
+      </article>
+      <article class="kpi kpi--warn">
+        <span class="kpi__icon" aria-hidden="true"><ion-icon name="rocket-outline"></ion-icon></span>
+        <div>
+          <span class="kpi__label">{{ 'assets.kpi.production' | translate }}</span>
+          <strong class="kpi__value">{{ allAssets() ? kpis().production : '—' }}</strong>
+          <span class="kpi__hint">{{ 'assets.kpi.productionHint' | translate }}</span>
+        </div>
+      </article>
+      <article class="kpi kpi--ok">
+        <span class="kpi__icon" aria-hidden="true"><ion-icon name="business-outline"></ion-icon></span>
+        <div>
+          <span class="kpi__label">{{ 'assets.kpi.provider' | translate }}</span>
+          <strong class="kpi__value">{{ allAssets() ? kpis().withProvider : '—' }}</strong>
+          <span class="kpi__hint">{{ 'assets.kpi.providerHint' | translate }}</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="data-card" [attr.aria-label]="'menu.assets' | translate">
+      <!-- Filters (GET /api/assets?type=&environment=&status=&owner=) -->
+      <div class="filter-bar" role="search" [attr.aria-label]="'common.filters' | translate">
+        <ion-segment
+          [value]="filters().status ?? 'ALL'"
+          (ionChange)="setStatus($event.detail.value)"
+          [attr.aria-label]="'assets.fields.status' | translate"
+        >
+          <ion-segment-button value="ALL"><ion-label>{{ 'common.all' | translate }}</ion-label></ion-segment-button>
+          <ion-segment-button value="ACTIVE"><ion-label>{{ 'assets.filterActive' | translate }}</ion-label></ion-segment-button>
+          <ion-segment-button value="INACTIVE"><ion-label>{{ 'assets.filterInactive' | translate }}</ion-label></ion-segment-button>
+        </ion-segment>
+
+        <ion-select
+          fill="outline"
+          interface="popover"
+          [label]="'assets.fields.type' | translate"
+          labelPlacement="start"
+          [value]="filters().type ?? ''"
+          (ionChange)="setFilter('type', $event.detail.value)"
+        >
+          <ion-select-option value="">{{ 'common.all' | translate }}</ion-select-option>
+          @for (t of types; track t) {
+            <ion-select-option [value]="t">{{ 'assetType.' + t | translate }}</ion-select-option>
+          }
+        </ion-select>
+
+        <ion-select
+          fill="outline"
+          interface="popover"
+          [label]="'assets.fields.environment' | translate"
+          labelPlacement="start"
+          [value]="filters().environment ?? ''"
+          (ionChange)="setFilter('environment', $event.detail.value)"
+        >
+          <ion-select-option value="">{{ 'common.all' | translate }}</ion-select-option>
+          @for (e of environments; track e) {
+            <ion-select-option [value]="e">{{ 'environment.' + e | translate }}</ion-select-option>
+          }
+        </ion-select>
+
+        @if (hasFilters()) {
+          <ion-button fill="clear" size="small" (click)="clearFilters()">{{ 'common.clearFilters' | translate }}</ion-button>
+        }
+
+        <ion-searchbar
+          [placeholder]="'assets.searchOwner' | translate"
+          [attr.aria-label]="'assets.searchOwner' | translate"
+          [debounce]="400"
+          [value]="filters().owner ?? ''"
+          (ionInput)="setFilter('owner', $event.detail.value)"
+        ></ion-searchbar>
+      </div>
+
+      <!-- States: loading / error / empty / data -->
+      @if (loading()) {
+        <div class="table-scroll" role="status">
+          <span class="sr-only">{{ 'common.loading' | translate }}</span>
+          <table class="data-table" aria-hidden="true">
+            <tbody>
+              @for (r of skeletonRows; track r) {
+                <tr>
+                  <td><ion-skeleton-text [animated]="true" style="width: 70%"></ion-skeleton-text></td>
+                  <td><ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text></td>
+                  <td><ion-skeleton-text [animated]="true" style="width: 50%"></ion-skeleton-text></td>
+                  <td><ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (loadError()) {
+        <div class="state" role="alert">
+          <ion-icon name="refresh-outline" aria-hidden="true" class="state__icon"></ion-icon>
+          <p>{{ 'assets.loadError' | translate }}</p>
+          <ion-button fill="outline" (click)="load()">{{ 'common.retry' | translate }}</ion-button>
+        </div>
+      } @else if (assets().length === 0) {
+        <div class="state">
+          <ion-icon name="server-outline" aria-hidden="true" class="state__icon"></ion-icon>
+          <p>{{ (hasFilters() ? 'assets.emptyFiltered' : 'assets.empty') | translate }}</p>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr-only">{{ 'menu.assets' | translate }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'assets.fields.name' | translate }}</th>
+                <th scope="col">{{ 'assets.fields.owner' | translate }}</th>
+                <th scope="col">{{ 'assets.fields.environment' | translate }}</th>
+                <th scope="col">{{ 'assets.fields.exposure' | translate }}</th>
+                <th scope="col">{{ 'assets.fields.provider' | translate }}</th>
+                <th scope="col">{{ 'assets.fields.status' | translate }}</th>
+                @if (auth.canEdit()) {
+                  <th scope="col"><span class="sr-only">{{ 'common.actions' | translate }}</span></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of assets(); track a.id) {
+                <tr [class.is-inactive]="a.status === 'INACTIVE'">
+                  <th scope="row">
+                    <div class="cell-main">
+                      <span class="cell-main__icon" aria-hidden="true"><ion-icon [name]="typeIcons[a.type]"></ion-icon></span>
+                      <div>
+                        {{ a.name }}
+                        <span class="cell-main__sub">{{ 'assetType.' + a.type | translate }}</span>
+                      </div>
+                    </div>
+                  </th>
+                  <td>{{ a.owner }}</td>
+                  <td>{{ 'environment.' + a.environment | translate }}</td>
+                  <td>
+                    <span class="pill" [class.pill--high]="a.exposure === 'INTERNET'" [class.pill--neutral]="a.exposure !== 'INTERNET'">
+                      {{ 'exposure.' + a.exposure | translate }}
+                    </span>
+                  </td>
+                  <td>{{ a.providerName ?? '—' }}</td>
+                  <td>
+                    <span class="pill" [class.pill--ok]="a.status === 'ACTIVE'" [class.pill--neutral]="a.status !== 'ACTIVE'">
+                      {{ 'assetStatus.' + a.status | translate }}
+                    </span>
+                  </td>
+                  @if (auth.canEdit()) {
+                    <td class="cell-actions">
+                      <ion-button
+                        fill="outline"
+                        size="small"
+                        (click)="openForm(a)"
+                        [attr.aria-label]="'assets.editAria' | translate: { name: a.name }"
+                      >
+                        <ion-icon slot="icon-only" name="create-outline" aria-hidden="true"></ion-icon>
+                      </ion-button>
+                      @if (a.status === 'ACTIVE') {
+                        <ion-button
+                          fill="outline"
+                          size="small"
+                          color="danger"
+                          (click)="confirmDeactivate(a)"
+                          [attr.aria-label]="'assets.deactivateAria' | translate: { name: a.name }"
+                        >
+                          <ion-icon slot="icon-only" name="ban-outline" aria-hidden="true"></ion-icon>
+                        </ion-button>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer" aria-live="polite">
+          <span>{{ 'assets.count' | translate: { count: assets().length } }}</span>
+          @if (allAssets(); as all) {
+            <span>{{ 'assets.ofTotal' | translate: { total: all.length } }}</span>
+          }
+        </div>
+      }
+    </section>
+  </div>
 </ion-content>

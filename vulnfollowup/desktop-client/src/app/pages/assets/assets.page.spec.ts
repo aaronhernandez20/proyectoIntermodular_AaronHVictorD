@@ -47,16 +47,26 @@ describe('AssetsPage (CU2)', () => {
 
   it('ANALYST/ADMIN see the "new" button and the row actions; only active assets can be deactivated', () => {
     const { el } = setup(true);
-    expect(el.querySelector('ion-header ion-button')).not.toBeNull();
+    expect(el.querySelector('.new-btn')).not.toBeNull();
     const rows = el.querySelectorAll('tbody tr');
-    expect(rows[0].querySelectorAll('td.actions ion-button').length).toBe(2); // edit + deactivate
-    expect(rows[1].querySelectorAll('td.actions ion-button').length).toBe(1); // inactive: only edit
+    expect(rows[0].querySelectorAll('td.cell-actions ion-button').length).toBe(2); // edit + deactivate
+    expect(rows[1].querySelectorAll('td.cell-actions ion-button').length).toBe(1); // inactive: only edit
   });
 
   it('VIEWER does not see any create/edit/deactivate button', () => {
     const { el } = setup(false);
-    expect(el.querySelector('ion-header ion-button')).toBeNull();
-    expect(el.querySelectorAll('td.actions').length).toBe(0);
+    expect(el.querySelector('.new-btn')).toBeNull();
+    expect(el.querySelectorAll('td.cell-actions').length).toBe(0);
+  });
+
+  it('computes the KPI cards from the whole inventory', () => {
+    const { fixture } = setup(true);
+    const k = fixture.componentInstance.kpis();
+    expect(k.total).toBe(2);
+    expect(k.active).toBe(1);
+    expect(k.internet).toBe(1);
+    expect(k.production).toBe(1);
+    expect(k.withProvider).toBe(0);
   });
 
   it('sends the selected filter to the API', () => {
@@ -64,6 +74,16 @@ describe('AssetsPage (CU2)', () => {
     fixture.componentInstance.setFilter('type', 'API');
     const req = http.expectOne((r) => r.url === `${environment.apiUrl}/assets`);
     expect(req.request.params.get('type')).toBe('API');
+    req.flush([]);
+  });
+
+  it('the status segment "Todos" removes the status filter', () => {
+    const { fixture, http } = setup(true);
+    fixture.componentInstance.setStatus('INACTIVE');
+    http.expectOne((r) => r.params.get('status') === 'INACTIVE').flush([]);
+    fixture.componentInstance.setStatus('ALL');
+    const req = http.expectOne((r) => r.url === `${environment.apiUrl}/assets`);
+    expect(req.request.params.has('status')).toBe(false);
     req.flush([]);
   });
 });

@@ -25,6 +25,9 @@ export interface DashboardSummary {
   total: number;
   bySeverity: Record<Severity, number>;
   byStatus: Record<VulnStatus, number>;
+  /** OPEN + PENDING_REMEDIATION (risk that is still open). */
+  pending: number;
+  /** Pending vulnerabilities whose targetDate has already passed. */
   overdue: number;
 }
 

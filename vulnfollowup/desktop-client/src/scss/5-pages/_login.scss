@@ -1,0 +1,107 @@
+// =============================================================================
+// 5. PAGES / _LOGIN.SCSS
+// Pantalla de inicio de sesión partida: presentación + formulario.
+// =============================================================================
+@use '../1-abstracts' as *;
+
+.login {
+  display: flex;
+  min-height: 100%;
+
+  &__hero {
+    display: none;
+    flex: 1.1;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px;
+    background: radial-gradient(circle at 20% 20%, #1d4ed8, #0b1f3a 60%);
+    color: #fff;
+
+    @include respond-to('desktop') {
+      display: flex;
+    }
+  }
+
+  &__claim {
+    max-width: 520px;
+    font-size: to-rem(40px);
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  &__lead {
+    max-width: 480px;
+    margin-top: $space-4;
+    color: #bfdbfe;
+    font-size: to-rem(16px);
+  }
+
+  &__tags {
+    display: flex;
+    gap: $space-3;
+    margin-top: $space-7;
+
+    .pill {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+  }
+
+  &__note {
+    color: #93c5fd;
+    font-size: to-rem(13px);
+  }
+
+  &__panel {
+    @include flex-center;
+    flex: 1;
+    flex-direction: column;
+    gap: $space-4;
+    padding: $space-6;
+    position: relative;
+  }
+
+  &__card {
+    @extend %elevation-card;
+    width: 100%;
+    max-width: 420px;
+    padding: 32px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: to-rem(26px);
+  }
+
+  &__subtitle {
+    margin: 4px 0 $space-5;
+    color: var(--vfu-muted);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+  }
+
+  &__toggles {
+    position: absolute;
+    top: $space-4;
+    right: $space-4;
+    display: flex;
+    gap: $space-2;
+  }
+
+  .field-error {
+    margin: -10px 0 0 4px;
+    font-size: to-rem(13px);
+  }
+
+  .form-error {
+    border-radius: $radius-md;
+    padding: 10px $space-3;
+    @include pill-variant('crit');
+    font-size: to-rem(14px);
+    font-weight: 600;
+  }
+}

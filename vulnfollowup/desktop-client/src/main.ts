@@ -11,6 +11,7 @@ import { AppComponent } from './app/app.component';
 import { authInterceptor } from './app/core/interceptors/auth.interceptor';
 import { errorInterceptor } from './app/core/interceptors/error.interceptor';
 import { LanguageService } from './app/core/services/language.service';
+import { ThemeService } from './app/core/services/theme.service';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -26,5 +27,7 @@ bootstrapApplication(AppComponent, {
       fallbackLang: 'es',
     }),
     provideAppInitializer(() => inject(LanguageService).init()),
+    // Light / dark mode saved by the user (or the system preference the first time)
+    provideAppInitializer(() => inject(ThemeService).init()),
   ],
 });

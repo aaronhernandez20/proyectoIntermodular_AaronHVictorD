@@ -1,0 +1,29 @@
+// =============================================================================
+// MAIN.SCSS - ARCHIVO MANIFIESTO (patrón 7-1)
+// =============================================================================
+// No contiene reglas CSS: solo importa los parciales en orden de dependencia.
+// Se añade en angular.json después de global.scss (estilos de Ionic).
+// =============================================================================
+
+// 1. ABSTRACTS: variables, funciones, mixins y placeholders (no generan CSS)
+@use '1-abstracts' as *;
+
+// 6. THEMES: variables de color del tema claro y del modo oscuro
+@use '6-themes/theme-light';
+@use '6-themes/theme-dark';
+
+// 2. BASE: reglas por defecto y accesibilidad
+@use '2-base/base';
+@use '2-base/accessibility';
+
+// 4. LAYOUT: menú lateral, cabecera y zona de contenido
+@use '4-layout/shell';
+
+// 3. COMPONENTS: bloques reutilizables
+@use '3-components/cards';
+@use '3-components/pills';
+@use '3-components/table';
+@use '3-components/toolbar';
+
+// 5. PAGES: estilos específicos de una pantalla
+@use '5-pages/login';
