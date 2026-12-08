@@ -7,14 +7,14 @@
 | Script | Contenido |
 |---|---|
 | [`schema.sql`](schema.sql) | Esquema completo: tablas, claves, relaciones N:M, CHECK de coherencia CVSS e índices |
-| [`data.sql`](data.sql) | Datos iniciales en una sola transacción: 3 roles, 3 usuarios (BCrypt), 10 activos, 23 vulnerabilidades, relación N:M, histórico CVSS, evidencias y auditoría |
+| [`data.sql`](data.sql) | Datos iniciales en una sola transacción: 3 roles, 3 usuarios (BCrypt), 10 activos, 6 proveedores TIC enlazados a sus activos, 23 vulnerabilidades, relación N:M, histórico CVSS, evidencias y auditoría |
 
 Hay **dos formas equivalentes** de crear la base de datos:
 
 1. **Automática (recomendada):** al arrancar el backend, Flyway aplica las migraciones de
    [`backend/src/main/resources/db/migration`](../backend/src/main/resources/db/migration)
    (`V1__schema.sql` = `schema.sql`; `V2__seed_security.sql` = roles y usuarios) y el importador
-   transaccional carga `data/assets.json` y `data/vulnerabilities_ok.json` (CU1).
+   transaccional carga `data/assets.json`, `data/providers.json` y `data/vulnerabilities_ok.json` (CU1).
 2. **Manual**, con `psql` sobre una base de datos vacía:
    ```bash
    psql -U vfu -d vulnfollowup -f database/schema.sql

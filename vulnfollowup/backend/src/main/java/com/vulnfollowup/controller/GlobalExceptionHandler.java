@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.ResponseEntity;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -83,6 +85,13 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     public Map<String, Object> handleTooLarge(MaxUploadSizeExceededException ex) {
         return body(HttpStatus.PAYLOAD_TOO_LARGE, "El fichero supera el tamaño máximo permitido (2 MB)");
+    }
+
+    // Errores lanzados con un código concreto (p. ej. 413 en la importación con el JSON en el cuerpo)
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleStatus(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        return ResponseEntity.status(status).body(body(status, ex.getReason()));
     }
 
     @ExceptionHandler(PropertyReferenceException.class)

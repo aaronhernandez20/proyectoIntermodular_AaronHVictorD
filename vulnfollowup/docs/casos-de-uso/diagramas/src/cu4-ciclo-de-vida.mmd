@@ -1,0 +1,22 @@
+flowchart TD
+    A([ANALYST o ADMIN]) --> B["PATCH /api/vulnerabilities/{id}/status<br/>status, assigneeId, targetDate,<br/>comment, evidence, version"]
+    B --> C{"¿Rol ADMIN o ANALYST?"}
+    C -- No --> E403["403"]
+    C -- Sí --> D{"¿Existe la vulnerabilidad?"}
+    D -- No --> E404["404"]
+    D -- Sí --> E{"¿Transición permitida?<br/>OPEN → PENDING_REMEDIATION<br/>PENDING_REMEDIATION → RESOLVED<br/>RESOLVED → CLOSED o PENDING_REMEDIATION<br/>CLOSED → ninguna"}
+    E -- No --> E400a["400 'Transición no permitida'<br/>o 'está CERRADA'"]
+    E -- Sí --> F{"¿version = la de la BD?"}
+    F -- No --> E409["409 bloqueo optimista"]
+    F -- Sí --> G{"¿assigneeId es un usuario<br/>activo ADMIN o ANALYST?"}
+    G -- No --> E400b["400 'El responsable debe ser...'"]
+    G -- Sí --> H{"Destino PENDING_REMEDIATION<br/>sin responsable?"}
+    H -- Sí --> E400c["400 'hay que asignar un responsable'"]
+    H -- No --> I{"Destino RESOLVED<br/>sin evidencia?"}
+    I -- Sí --> E400d["400 'hay que aportar una evidencia'"]
+    I -- No --> J["Añade comentario y evidencia,<br/>cambia el estado, version + 1<br/>+ audit_log (1 transacción)"]
+    J --> K["200 OK con el detalle actualizado"]
+    classDef err fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef ok fill:#e3f4e8,stroke:#27ae60,color:#145a32
+    class E403,E404,E400a,E400b,E400c,E400d,E409 err
+    class K ok

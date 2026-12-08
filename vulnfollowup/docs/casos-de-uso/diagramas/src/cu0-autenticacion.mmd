@@ -1,0 +1,20 @@
+flowchart TD
+    A([Cliente web o Android]) --> B["POST /api/auth/login<br/>username + password"]
+    B --> C{"¿Llegan los dos campos?<br/>(@Valid)"}
+    C -- No --> E400["400 Bad Request<br/>JSON con fields"]
+    C -- Sí --> D["AuthenticationManager<br/>busca el usuario en app_user"]
+    D --> F{"¿Existe, está activo y<br/>BCrypt.matches(password, hash)?"}
+    F -- No --> E401["401 'Credenciales incorrectas'<br/>(mismo mensaje si el usuario no existe)"]
+    F -- Sí --> G["JwtService genera JWT HS256<br/>sub = usuario, roles, caduca en 120 min"]
+    G --> H["200 OK<br/>accessToken, expiresAt, roles"]
+    H --> I([El cliente guarda el token y lo envía en<br/>Authorization: Bearer ...])
+    I --> J["Petición a /api/**"]
+    J --> K{"¿Token presente, firma válida<br/>y sin caducar?"}
+    K -- No --> E401b["401 JSON común<br/>(JsonSecurityErrorHandler)"]
+    K -- Sí --> L{"¿El rol tiene permiso?<br/>SecurityConfig + @PreAuthorize"}
+    L -- No --> E403["403 'No tiene permisos para<br/>realizar esta operación'"]
+    L -- Sí --> M["Se ejecuta el controlador"]
+    classDef err fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef ok fill:#e3f4e8,stroke:#27ae60,color:#145a32
+    class E400,E401,E401b,E403 err
+    class H,M ok

@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph Clientes
+        W["Web Ionic + Angular"]
+        M["App Android"]
+        P["Postman / Newman"]
+    end
+    subgraph API["Backend Spring Boot 3.4 · Tomcat HTTPS :8443"]
+        direction TB
+        S["Spring Security<br/>JWT HS256 · RBAC · CORS<br/>JsonSecurityErrorHandler (401/403)"]
+        C["Controladores REST + DTOs (records)<br/>Auth · Asset · Vulnerability · Import ·<br/>Provider · Dashboard · User<br/>@Valid · @PreAuthorize · GlobalExceptionHandler"]
+        SV["Servicios (reglas de negocio, @Transactional)<br/>AssetService · VulnerabilityService · ProviderService ·<br/>DashboardService · AuditService<br/>CvssValidator · VulnStatus · ProviderRiskEvaluator"]
+        IM["Importación<br/>ImportJobService (ExecutorService, ReentrantLock,<br/>ConcurrentHashMap, AtomicInteger)<br/>VulnerabilityImporter + Validator"]
+        R["Repositorios Spring Data JPA<br/>Asset · Vulnerability · IctProvider ·<br/>CvssAssessment · AppUser · AuditLog<br/>Specifications para filtros"]
+        D["DAO JDBC<br/>PendingVulnerabilityDao<br/>NamedParameterJdbcTemplate + SQL a mano"]
+        E["Entidades JPA<br/>@Version (bloqueo optimista)"]
+    end
+    DB[("PostgreSQL 16<br/>Flyway V1 + V2")]
+    W & M & P -->|"HTTPS + JSON<br/>Authorization: Bearer"| S --> C --> SV
+    C --> IM --> SV
+    SV --> R --> E
+    SV --> D
+    R -->|Hibernate| DB
+    D -->|JDBC| DB

@@ -423,6 +423,14 @@ curl -k -H "Authorization: Bearer $TOKEN" -F "file=@data/vulnerabilities_with_er
      https://localhost:8443/api/imports/vulnerabilities
 ```
 
+The same file can also be sent as the **request body** (`Content-Type: application/json`, max 2 MB).
+The Postman collection uses this form because it generates unique codes on every run:
+
+```bash
+curl -k -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     --data-binary "@data/vulnerabilities_with_errors.json" https://localhost:8443/api/imports/vulnerabilities
+```
+
 ### ✅ `GET /api/imports/{jobId}` (ADMIN, ANALYST)
 ```json
 {

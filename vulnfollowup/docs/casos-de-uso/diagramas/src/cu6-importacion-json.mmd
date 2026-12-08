@@ -1,0 +1,27 @@
+flowchart TD
+    A([ANALYST o ADMIN]) --> B["POST /api/imports/vulnerabilities<br/>multipart 'file' o JSON en el cuerpo"]
+    B --> C{"¿Rol ADMIN o ANALYST?"}
+    C -- No --> E403["403"]
+    C -- Sí --> D{"¿Hay fichero y pesa ≤ 2 MB?"}
+    D -- No --> E400["400 falta el fichero<br/>413 demasiado grande"]
+    D -- Sí --> E["ImportJobService.submit():<br/>crea ImportJob PENDING en un ConcurrentHashMap<br/>y lo envía al ExecutorService"]
+    E --> F["202 Accepted + Location: /api/imports/{jobId}<br/>(la petición HTTP termina aquí)"]
+    E -.-> G
+    subgraph Hilo["Hilo vfu-import-N del ExecutorService"]
+        G["RUNNING"] --> H{"¿Es un JSON válido?"}
+        H -- No --> HF["FAILED: 'El fichero no es un JSON válido'"]
+        H -- Sí --> L["importLock.lock()<br/>(ReentrantLock justo: una importación cada vez)"]
+        L --> M["VulnerabilityImportValidator valida TODOS:<br/>código, duplicados en fichero y en BD,<br/>CVSS versión-vector-puntuación-severidad,<br/>activos existentes, responsable, evidencia"]
+        M --> N{"¿Algún error?"}
+        N -- Sí --> NF["ROLLBACK: no se guarda ninguno<br/>FAILED con 'Registro N (código): motivo'<br/>failedImports++ (AtomicInteger)"]
+        N -- No --> O["@Transactional: guarda todos<br/>+ valoraciones CVSS + audit_log"]
+        O --> P{"¿Falla la BD a mitad?"}
+        P -- Sí --> NF
+        P -- No --> Q["DONE con el nº importado<br/>succeededImports++, importedRecords += n"]
+        NF & Q --> U["finally: importLock.unlock()"]
+    end
+    F --> S(["El cliente consulta GET /api/imports/{jobId}<br/>hasta DONE o FAILED"])
+    classDef err fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef ok fill:#e3f4e8,stroke:#27ae60,color:#145a32
+    class E403,E400,HF,NF err
+    class F,Q ok

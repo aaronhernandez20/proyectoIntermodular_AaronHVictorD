@@ -1,0 +1,20 @@
+flowchart TD
+    A([ANALYST o ADMIN]) --> B["POST /api/assets<br/>name, type, owner, environment, exposure"]
+    B --> C{"¿Token válido?"}
+    C -- No --> E401["401"]
+    C -- Sí --> D{"¿Rol ADMIN o ANALYST?"}
+    D -- "No (VIEWER)" --> E403["403"]
+    D -- Sí --> F{"¿Datos válidos? (@Valid)<br/>obligatorios, longitudes, enums"}
+    F -- No --> E400["400 con fields<br/>(campo -> motivo)"]
+    F -- Sí --> G{"¿Existe otro activo<br/>con ese nombre?"}
+    G -- Sí --> E409["409 'Ya existe un activo...'"]
+    G -- No --> H["Guarda el activo ACTIVE<br/>+ registro en audit_log"]
+    H --> I["201 Created + activo con id y version"]
+    I --> J{"¿Edición posterior?<br/>PUT /api/assets/{id} con version"}
+    J --> K{"¿La version coincide<br/>con la de la BD?"}
+    K -- No --> E409b["409 'Otro usuario lo ha modificado'<br/>(bloqueo optimista)"]
+    K -- Sí --> L["200 OK, version + 1"]
+    classDef err fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef ok fill:#e3f4e8,stroke:#27ae60,color:#145a32
+    class E401,E403,E400,E409,E409b err
+    class I,L ok

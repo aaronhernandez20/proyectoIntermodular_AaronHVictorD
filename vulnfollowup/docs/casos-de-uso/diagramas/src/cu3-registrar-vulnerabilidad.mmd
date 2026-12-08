@@ -1,0 +1,24 @@
+flowchart TD
+    A([ANALYST o ADMIN]) --> B["POST /api/vulnerabilities<br/>code, título, descripción, fecha,<br/>cvssVersion, cvssVector, cvssScore, assetIds"]
+    B --> C{"¿Rol ADMIN o ANALYST?"}
+    C -- No --> E403["403"]
+    C -- Sí --> D{"Bean Validation:<br/>código CVE-AAAA-N o VFU-NNNN,<br/>fecha no futura, 0.0 ≤ score ≤ 10.0,<br/>al menos un activo"}
+    D -- No --> E400a["400 con fields"]
+    D -- Sí --> F{"¿Código ya existe?"}
+    F -- Sí --> E409["409 'Ya existe una vulnerabilidad'"]
+    F -- No --> G["CvssValidator"]
+    G --> G1{"¿Versión soportada<br/>(3.1 o 4.0)?"}
+    G1 -- No --> E400b
+    G1 -- Sí --> G2{"¿El prefijo del vector<br/>coincide con la versión?<br/>(rechaza 4.0 + CVSS:3.1/...)"}
+    G2 -- No --> E400b["400 'Valoración CVSS incoherente'<br/>+ lista de errores"]
+    G2 -- Sí --> G3{"¿El vector tiene todas las<br/>métricas Base del formato?"}
+    G3 -- No --> E400b
+    G3 -- Sí --> H{"¿Existen todos los activos<br/>y están ACTIVE?"}
+    H -- No --> E400c["400 'No existen los activos...'<br/>o 'activos desactivados'"]
+    H -- Sí --> I["El backend calcula la severidad<br/>a partir de la puntuación<br/>(9.8 → CRITICAL)"]
+    I --> J["Guarda en UNA transacción:<br/>vulnerabilidad OPEN + N:M con activos<br/>+ 1ª valoración CVSS + audit_log"]
+    J --> K["201 Created, estado OPEN"]
+    classDef err fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef ok fill:#e3f4e8,stroke:#27ae60,color:#145a32
+    class E403,E400a,E400b,E400c,E409 err
+    class K ok
