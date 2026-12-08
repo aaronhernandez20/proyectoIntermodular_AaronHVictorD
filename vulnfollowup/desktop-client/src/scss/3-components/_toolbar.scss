@@ -1,0 +1,62 @@
+// =============================================================================
+// 3. COMPONENTS / _TOOLBAR.SCSS
+// Barra de filtros sobre las tablas y estados (cargando, error, vacío).
+// =============================================================================
+@use '../1-abstracts' as *;
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: $space-4 18px;
+  border-bottom: 1px solid var(--vfu-line);
+
+  ion-segment {
+    flex: 0 1 340px;
+    width: auto;
+    --background: var(--vfu-surface-2);
+    border-radius: $radius-md;
+  }
+
+  ion-segment-button {
+    min-height: 40px;
+    min-width: 96px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+
+  ion-select {
+    flex: 1 1 170px;
+    min-height: 44px;
+    min-width: 170px;
+    max-width: 210px;
+    --border-radius: #{$radius-md};
+    --highlight-color-focused: var(--ion-color-primary);
+    font-size: to-rem(14px);
+  }
+
+  ion-searchbar {
+    flex: 1 1 220px;
+    max-width: 320px;
+    margin-left: auto;
+    padding: 0;
+    --border-radius: #{$radius-md};
+    --background: var(--vfu-surface-2);
+    --box-shadow: none;
+  }
+}
+
+.state {
+  @include flex-center;
+  flex-direction: column;
+  gap: $space-3;
+  padding: 48px $space-4;
+  color: var(--vfu-muted);
+  text-align: center;
+
+  &__icon {
+    font-size: 3rem;
+  }
+}

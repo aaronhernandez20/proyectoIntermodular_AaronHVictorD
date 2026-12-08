@@ -1,0 +1,19 @@
+// =============================================================================
+// 2. BASE / _BASE.SCSS
+// Reglas por defecto de la aplicación.
+// =============================================================================
+@use '../1-abstracts' as *;
+
+body {
+  font-family: $font-family;
+  color: var(--ion-text-color);
+  background: var(--ion-background-color);
+}
+
+ion-content {
+  --background: var(--ion-background-color);
+}
+
+a {
+  color: var(--ion-color-primary);
+}

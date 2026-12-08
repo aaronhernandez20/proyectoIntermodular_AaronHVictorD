@@ -11,7 +11,8 @@
     "all": "Todos",
     "actions": "Acciones",
     "filters": "Filtros",
-    "clearFilters": "Quitar filtros"
+    "clearFilters": "Quitar filtros",
+    "darkMode": "Modo oscuro"
   },
   "login": {
     "title": "Iniciar sesión",
@@ -20,7 +21,9 @@
     "password": "Contraseña",
     "submit": "Entrar",
     "invalidCredentials": "Usuario o contraseña incorrectos.",
-    "footer": "Herramienta defensiva interna · Solo datos sintéticos o CVE públicos"
+    "footer": "Herramienta defensiva interna · Solo datos sintéticos o CVE públicos",
+    "claim": "Controla tus vulnerabilidades de principio a fin.",
+    "lead": "Registra, prioriza por CVSS y exposición, y sigue la remediación de cada vulnerabilidad de tus activos y proveedores TIC."
   },
   "menu": {
     "label": "Menú principal",
@@ -28,7 +31,9 @@
     "vulnerabilities": "Vulnerabilidades",
     "assets": "Activos",
     "providers": "Proveedores TIC",
-    "import": "Importar JSON"
+    "import": "Importar JSON",
+    "section": "Gestión",
+    "pending": "vulnerabilidades pendientes"
   },
   "roles": {
     "ADMIN": "Administrador",
@@ -108,7 +113,21 @@
     "deactivateMessage": "¿Seguro que quieres desactivar «{{name}}»? No se borra: queda como inactivo y se conserva su historial.",
     "deactivated": "Activo «{{name}}» desactivado.",
     "editAria": "Editar {{name}}",
-    "deactivateAria": "Desactivar {{name}}"
+    "deactivateAria": "Desactivar {{name}}",
+    "filterActive": "Activos",
+    "filterInactive": "Inactivos",
+    "ofTotal": "de {{total}} en el inventario",
+    "kpi": {
+      "label": "Resumen del inventario",
+      "total": "Total de activos",
+      "totalHint": "{{active}} activos · {{inactive}} inactivos",
+      "internet": "Expuestos a Internet",
+      "internetHint": "Más prioridad con el mismo CVSS",
+      "production": "En producción",
+      "productionHint": "Entorno de producción",
+      "provider": "Con proveedor TIC",
+      "providerHint": "Dependencia de terceros (DORA)"
+    }
   },
   "assetType": {
     "API": "API",

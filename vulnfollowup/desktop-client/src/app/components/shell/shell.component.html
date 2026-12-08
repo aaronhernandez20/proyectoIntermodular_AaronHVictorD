@@ -1,66 +1,49 @@
 <a class="skip-link" href="#main-content">{{ 'common.skipToContent' | translate }}</a>
 
 <ion-split-pane contentId="main-content" when="md">
-  <ion-menu contentId="main-content" type="overlay" [attr.aria-label]="'menu.label' | translate">
-    <ion-header>
-      <ion-toolbar color="primary">
-        <ion-title>
-          <span class="brand">
-            <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
-            VulnFollowUp
-          </span>
-        </ion-title>
-      </ion-toolbar>
-    </ion-header>
-
+  <ion-menu class="app-menu" contentId="main-content" type="overlay" [attr.aria-label]="'menu.label' | translate">
     <ion-content>
-      <nav [attr.aria-label]="'menu.label' | translate">
-        <ion-list lines="none">
+      <div class="app-menu__inner">
+        <div class="brand">
+          <span class="brand__badge" aria-hidden="true"><ion-icon name="shield-checkmark-outline"></ion-icon></span>
+          VulnFollowUp
+        </div>
+
+        <nav [attr.aria-label]="'menu.label' | translate">
+          <p class="nav-section" aria-hidden="true">{{ 'menu.section' | translate }}</p>
           @for (item of menu(); track item.path) {
             <ion-menu-toggle [autoHide]="false">
-              <ion-item
-                button
-                detail="false"
+              <a
+                class="nav-link"
                 [routerLink]="item.path"
                 routerLinkActive="active"
                 #rla="routerLinkActive"
                 [attr.aria-current]="rla.isActive ? 'page' : null"
               >
-                <ion-icon slot="start" [name]="item.icon" aria-hidden="true"></ion-icon>
-                <ion-label>{{ item.labelKey | translate }}</ion-label>
-              </ion-item>
+                <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
+                <span>{{ item.labelKey | translate }}</span>
+                @if (item.path === '/vulnerabilities' && pending(); as count) {
+                  <span class="nav-link__badge">
+                    {{ count }}<span class="sr-only"> {{ 'menu.pending' | translate }}</span>
+                  </span>
+                }
+              </a>
             </ion-menu-toggle>
           }
-        </ion-list>
-      </nav>
-    </ion-content>
+        </nav>
 
-    <ion-footer>
-      <div class="user-box">
-        <ion-icon name="person-circle-outline" aria-hidden="true"></ion-icon>
-        <div class="user-info">
-          <strong>{{ auth.user()?.fullName }}</strong>
-          <ion-chip class="role-chip" [class]="'role-' + auth.role()?.toLowerCase()">
-            {{ 'roles.' + auth.role() | translate }}
-          </ion-chip>
+        <div class="user-card">
+          <span class="user-card__avatar" aria-hidden="true">{{ initials() }}</span>
+          <div>
+            <span class="user-card__name">{{ auth.user()?.fullName }}</span>
+            <span class="user-card__role">{{ 'roles.' + auth.role() | translate }}</span>
+          </div>
+          <ion-button fill="clear" size="small" (click)="logout()" [attr.aria-label]="'common.logout' | translate">
+            <ion-icon slot="icon-only" name="log-out-outline" aria-hidden="true"></ion-icon>
+          </ion-button>
         </div>
       </div>
-      <div class="footer-actions">
-        <ion-button
-          fill="outline"
-          size="small"
-          (click)="lang.toggle()"
-          [attr.aria-label]="'common.changeLanguage' | translate"
-        >
-          <ion-icon slot="start" name="language-outline" aria-hidden="true"></ion-icon>
-          {{ lang.current() === 'es' ? 'EN' : 'ES' }}
-        </ion-button>
-        <ion-button fill="outline" size="small" color="danger" (click)="logout()">
-          <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
-          {{ 'common.logout' | translate }}
-        </ion-button>
-      </div>
-    </ion-footer>
+    </ion-content>
   </ion-menu>
 
   <div class="ion-page" id="main-content">

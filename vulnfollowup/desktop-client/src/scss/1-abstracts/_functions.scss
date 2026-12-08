@@ -1,0 +1,11 @@
+// =============================================================================
+// 1. ABSTRACTS / _FUNCTIONS.SCSS
+// Funciones de cálculo reutilizables.
+// =============================================================================
+@use 'sass:math';
+@use 'variables' as *;
+
+// Convierte píxeles a rem (los textos crecen con el zoom del navegador, WCAG 1.4.4)
+@function to-rem($px) {
+  @return math.div($px, $font-size-base) * 1rem;
+}

@@ -1,0 +1,49 @@
+// =============================================================================
+// 6. THEMES / _THEME-DARK.SCSS
+// Modo oscuro. Se activa con la clase .ion-palette-dark en <html>
+// (ThemeService), igual que la paleta oscura de Ionic (dark.class.css).
+// Se repite con .md/.ios para ganar en especificidad a los valores por defecto de Ionic.
+// =============================================================================
+.ion-palette-dark,
+.ion-palette-dark.md,
+.ion-palette-dark.ios {
+  --ion-color-primary: #60a5fa;
+  --ion-color-primary-rgb: 96, 165, 250;
+  --ion-color-primary-contrast: #0b1220;
+  --ion-color-primary-contrast-rgb: 11, 18, 32;
+  --ion-color-primary-shade: #5491dc;
+  --ion-color-primary-tint: #70aefb;
+
+  --ion-color-danger: #f87171;
+  --ion-color-danger-rgb: 248, 113, 113;
+  --ion-color-danger-contrast: #0b1220;
+  --ion-color-danger-contrast-rgb: 11, 18, 32;
+
+  --ion-color-medium: #94a3b8;
+  --ion-color-medium-rgb: 148, 163, 184;
+
+  --ion-background-color: #0b1220;
+  --ion-background-color-rgb: 11, 18, 32;
+  --ion-text-color: #e2e8f0;
+  --ion-text-color-rgb: 226, 232, 240;
+  --ion-item-background: #111a2e;
+  --ion-card-background: #111a2e;
+  --ion-toolbar-background: #111a2e;
+
+  --vfu-surface: #111a2e;
+  --vfu-surface-2: #0b1220;
+  --vfu-line: #1f2a44;
+  --vfu-muted: #94a3b8;
+  --vfu-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --vfu-focus-halo: #e2e8f0;
+
+  --vfu-nav-from: #070d1a;
+  --vfu-nav-to: #0f1a30;
+
+  --vfu-info-bg: #0c1f4a;     --vfu-info-text: #93c5fd;
+  --vfu-ok-bg: #052e1a;       --vfu-ok-text: #86efac;
+  --vfu-warn-bg: #3a2a06;     --vfu-warn-text: #fcd34d;
+  --vfu-high-bg: #3a1a06;     --vfu-high-text: #fdba74;
+  --vfu-crit-bg: #3b0d0d;     --vfu-crit-text: #fca5a5;
+  --vfu-neutral-bg: #1e293b;  --vfu-neutral-text: #cbd5e1;
+}

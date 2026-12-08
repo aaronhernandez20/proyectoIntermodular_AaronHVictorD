@@ -11,7 +11,8 @@
     "all": "All",
     "actions": "Actions",
     "filters": "Filters",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "darkMode": "Dark mode"
   },
   "login": {
     "title": "Sign in",
@@ -20,7 +21,9 @@
     "password": "Password",
     "submit": "Sign in",
     "invalidCredentials": "Incorrect username or password.",
-    "footer": "Internal defensive tool · Synthetic data or public CVEs only"
+    "footer": "Internal defensive tool · Synthetic data or public CVEs only",
+    "claim": "Track your vulnerabilities from start to finish.",
+    "lead": "Register, prioritise by CVSS and exposure, and follow the remediation of every vulnerability in your assets and ICT providers."
   },
   "menu": {
     "label": "Main menu",
@@ -28,7 +31,9 @@
     "vulnerabilities": "Vulnerabilities",
     "assets": "Assets",
     "providers": "ICT providers",
-    "import": "Import JSON"
+    "import": "Import JSON",
+    "section": "Management",
+    "pending": "pending vulnerabilities"
   },
   "roles": {
     "ADMIN": "Administrator",
@@ -108,7 +113,21 @@
     "deactivateMessage": "Are you sure you want to deactivate “{{name}}”? It is not deleted: it becomes inactive and its history is kept.",
     "deactivated": "Asset “{{name}}” deactivated.",
     "editAria": "Edit {{name}}",
-    "deactivateAria": "Deactivate {{name}}"
+    "deactivateAria": "Deactivate {{name}}",
+    "filterActive": "Active",
+    "filterInactive": "Inactive",
+    "ofTotal": "of {{total}} in the inventory",
+    "kpi": {
+      "label": "Inventory summary",
+      "total": "Total assets",
+      "totalHint": "{{active}} active · {{inactive}} inactive",
+      "internet": "Internet-facing",
+      "internetHint": "Higher priority with the same CVSS",
+      "production": "In production",
+      "productionHint": "Production environment",
+      "provider": "With ICT provider",
+      "providerHint": "Third-party dependency (DORA)"
+    }
   },
   "assetType": {
     "API": "API",

@@ -1,19 +1,14 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
-    <ion-title><h1 class="page-title">{{ titleKey() | translate }}</h1></ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-page-header [titleKey]="titleKey()"></app-page-header>
 
-<ion-content class="ion-padding">
-  <ion-card>
-    <ion-card-content class="placeholder">
-      <ion-icon [name]="icon()" aria-hidden="true"></ion-icon>
+<ion-content>
+  <div class="page-content">
+    <section class="vfu-card placeholder">
+      <span class="placeholder__icon" aria-hidden="true"><ion-icon [name]="icon()"></ion-icon></span>
       <div>
-        <h2>{{ headingKey() | translate }}</h2>
-        <p>{{ descriptionKey() | translate }}</p>
+        <h2 class="placeholder__title">{{ headingKey() | translate }}</h2>
+        <p class="placeholder__text">{{ descriptionKey() | translate }}</p>
       </div>
-    </ion-card-content>
-  </ion-card>
-  <ng-content></ng-content>
+    </section>
+    <ng-content></ng-content>
+  </div>
 </ion-content>

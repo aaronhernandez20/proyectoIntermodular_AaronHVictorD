@@ -1,0 +1,37 @@
+// =============================================================================
+// 1. ABSTRACTS / _VARIABLES.SCSS
+// Valores de diseño que no cambian con el tema (espaciados, radios, tipografía,
+// breakpoints). Los COLORES son variables CSS (--vfu-*) definidas en 6-themes,
+// porque cambian en tiempo de ejecución con el modo oscuro.
+// =============================================================================
+
+// Tipografía
+$font-family: 'Segoe UI', Roboto, system-ui, Arial, sans-serif;
+$font-size-base: 16px;
+$font-weight-bold: 700;
+
+// Espaciados (escala de 4 px)
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 20px;
+$space-6: 24px;
+$space-7: 28px;
+
+// Radios de borde
+$radius-sm: 8px;
+$radius-md: 10px;
+$radius-lg: 16px;
+$radius-pill: 999px;
+
+// Medidas del layout
+$sidebar-width: 248px;
+$header-height: 68px;
+
+// Breakpoints (mobile-first)
+$breakpoint-md: 768px;
+$breakpoint-lg: 1200px;
+
+// Duración de las transiciones
+$transition: 0.15s ease;

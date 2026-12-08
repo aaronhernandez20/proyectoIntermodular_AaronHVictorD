@@ -1,0 +1,13 @@
+// =============================================================================
+// 1. ABSTRACTS / _PLACEHOLDERS.SCSS
+// Selectores silenciosos (%) que se reutilizan con @extend.
+// =============================================================================
+@use 'variables' as *;
+
+// Superficie elevada: tarjetas, tablas y paneles
+%elevation-card {
+  background: var(--vfu-surface);
+  border: 1px solid var(--vfu-line);
+  border-radius: $radius-lg;
+  box-shadow: var(--vfu-shadow);
+}

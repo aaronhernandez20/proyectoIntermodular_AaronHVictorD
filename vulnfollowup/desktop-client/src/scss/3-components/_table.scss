@@ -1,0 +1,92 @@
+// =============================================================================
+// 3. COMPONENTS / _TABLE.SCSS
+// Tablas de datos semánticas (<table> con <th scope>, WCAG 1.3.1) dentro de una tarjeta.
+// =============================================================================
+@use '../1-abstracts' as *;
+
+.data-card {
+  @extend %elevation-card;
+  overflow: hidden;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: to-rem(14px);
+
+  th,
+  td {
+    padding: $space-3 18px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    font-size: to-rem(11px);
+    font-weight: $font-weight-bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vfu-muted);
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--vfu-line);
+    transition: background $transition;
+
+    &:hover {
+      background: rgba(var(--ion-color-primary-rgb), 0.05);
+    }
+
+    &.is-inactive {
+      color: var(--vfu-muted);
+    }
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+}
+
+// Celda con icono + nombre + subtítulo
+.cell-main {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+
+  &__icon {
+    @include icon-box(34px, 'info');
+    font-size: 17px;
+  }
+
+  &__sub {
+    display: block;
+    color: var(--vfu-muted);
+    font-size: to-rem(12px);
+    font-weight: 400;
+  }
+}
+
+.cell-actions {
+  white-space: nowrap;
+  text-align: right;
+
+  ion-button {
+    --border-radius: #{$radius-sm};
+    --padding-start: 8px;
+    --padding-end: 8px;
+    margin: 0 0 0 4px;
+  }
+}
+
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: $space-3 18px;
+  border-top: 1px solid var(--vfu-line);
+  color: var(--vfu-muted);
+  font-size: to-rem(13px);
+}

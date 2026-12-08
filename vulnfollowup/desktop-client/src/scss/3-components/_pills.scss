@@ -1,0 +1,30 @@
+// =============================================================================
+// 3. COMPONENTS / _PILLS.SCSS
+// Píldoras de estado: siempre COLOR + TEXTO (la información nunca va solo en el color, WCAG 1.4.1).
+// =============================================================================
+@use '../1-abstracts' as *;
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: $radius-pill;
+  padding: 4px 10px;
+  font-size: to-rem(12px);
+  font-weight: $font-weight-bold;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  @each $name in ('info', 'ok', 'warn', 'high', 'crit', 'neutral') {
+    &--#{$name} {
+      @include pill-variant($name);
+    }
+  }
+}

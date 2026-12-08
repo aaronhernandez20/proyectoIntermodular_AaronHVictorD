@@ -1,0 +1,5 @@
+// Punto de entrada de los abstracts: `@use '1-abstracts' as *;`
+@forward 'variables';
+@forward 'functions';
+@forward 'mixins';
+@forward 'placeholders';

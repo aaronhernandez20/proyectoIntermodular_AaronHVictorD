@@ -1,0 +1,32 @@
+<ion-header class="page-header">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+
+    <div class="page-header__titles">
+      <span class="page-header__crumb">VulnFollowUp / {{ titleKey() | translate }}</span>
+      <h1 class="page-header__title">{{ titleKey() | translate }}</h1>
+    </div>
+
+    <div slot="end" class="page-header__actions">
+      <ion-button
+        class="icon-btn"
+        fill="outline"
+        (click)="lang.toggle()"
+        [attr.aria-label]="'common.changeLanguage' | translate"
+      >
+        <ion-icon slot="start" name="language-outline" aria-hidden="true"></ion-icon>
+        {{ lang.current() === 'es' ? 'EN' : 'ES' }}
+      </ion-button>
+      <ion-button
+        class="icon-btn"
+        fill="outline"
+        (click)="theme.toggle()"
+        [attr.aria-label]="'common.darkMode' | translate"
+        [attr.aria-pressed]="theme.isDark()"
+      >
+        <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny-outline' : 'moon-outline'" aria-hidden="true"></ion-icon>
+      </ion-button>
+      <ng-content></ng-content>
+    </div>
+  </ion-toolbar>
+</ion-header>

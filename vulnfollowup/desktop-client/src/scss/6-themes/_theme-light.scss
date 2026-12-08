@@ -1,0 +1,72 @@
+// =============================================================================
+// 6. THEMES / _THEME-LIGHT.SCSS
+// Tema claro (por defecto). Todas las parejas texto/fondo cumplen WCAG 2.1 AA
+// (contrastes calculados en docs/di/style-guide.md).
+// =============================================================================
+:root {
+  // ----- Colores de Ionic -----
+  --ion-color-primary: #2563eb;
+  --ion-color-primary-rgb: 37, 99, 235;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1e40af;
+  --ion-color-primary-tint: #3b82f6;
+
+  --ion-color-danger: #b91c1c;
+  --ion-color-danger-rgb: 185, 28, 28;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a31919;
+  --ion-color-danger-tint: #c03333;
+
+  --ion-color-success: #15803d;
+  --ion-color-success-rgb: 21, 128, 61;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #127136;
+  --ion-color-success-tint: #2c8d50;
+
+  --ion-color-medium: #64748b;
+  --ion-color-medium-rgb: 100, 116, 139;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #586677;
+  --ion-color-medium-tint: #748297;
+
+  --ion-background-color: #f1f5f9;
+  --ion-background-color-rgb: 241, 245, 249;
+  --ion-text-color: #0f172a;
+  --ion-text-color-rgb: 15, 23, 42;
+  --ion-font-family: 'Segoe UI', Roboto, system-ui, Arial, sans-serif;
+
+  // ----- Colores propios de VulnFollowUp -----
+  --vfu-surface: #ffffff;
+  --vfu-surface-2: #f1f5f9;
+  --vfu-line: #e2e8f0;
+  --vfu-muted: #64748b;
+  --vfu-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --vfu-focus: #f59e0b;
+  --vfu-focus-halo: #0b1f3a;
+
+  // Menú lateral (igual en los dos temas)
+  --vfu-nav-from: #0b1f3a;
+  --vfu-nav-to: #132f55;
+  --vfu-nav-text: #cbd5e1;
+  --vfu-nav-active: rgba(59, 130, 246, 0.18);
+  --vfu-nav-accent: #3b82f6;
+
+  // Píldoras y cajas de icono: fondo suave + texto oscuro
+  --vfu-info-bg: #dbeafe;     --vfu-info-text: #1e40af;
+  --vfu-ok-bg: #dcfce7;       --vfu-ok-text: #166534;
+  --vfu-warn-bg: #fef3c7;     --vfu-warn-text: #92400e;
+  --vfu-high-bg: #ffedd5;     --vfu-high-text: #9a3412;
+  --vfu-crit-bg: #fee2e2;     --vfu-crit-text: #991b1b;
+  --vfu-neutral-bg: #f1f5f9;  --vfu-neutral-text: #475569;
+
+  // Gráficos (Chart.js): severidad y estado
+  --vfu-chart-critical: #dc2626;
+  --vfu-chart-high: #ea580c;
+  --vfu-chart-medium: #ca8a04;
+  --vfu-chart-low: #16a34a;
+  --vfu-chart-none: #64748b;
+}

@@ -1,0 +1,61 @@
+// =============================================================================
+// 3. COMPONENTS / _CARDS.SCSS
+// Tarjetas y tarjetas de indicadores (KPI).
+// =============================================================================
+@use '../1-abstracts' as *;
+
+.vfu-card {
+  @extend %elevation-card;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-4;
+
+  @include respond-to('tablet') {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include respond-to('desktop') {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.kpi {
+  @extend %elevation-card;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+
+  &__icon {
+    @include icon-box(46px, 'info');
+    font-size: 22px;
+  }
+
+  // Variantes de color de la caja del icono
+  @each $name in ('info', 'ok', 'warn', 'high', 'crit') {
+    &--#{$name} &__icon {
+      @include icon-box(46px, $name);
+    }
+  }
+
+  &__label {
+    color: var(--vfu-muted);
+    font-size: to-rem(13px);
+    font-weight: 600;
+  }
+
+  &__value {
+    display: block;
+    font-size: to-rem(26px);
+    font-weight: $font-weight-bold;
+    margin: 2px 0;
+  }
+
+  &__hint {
+    color: var(--vfu-muted);
+    font-size: to-rem(12px);
+  }
+}

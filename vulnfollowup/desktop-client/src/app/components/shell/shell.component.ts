@@ -1,38 +1,20 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import {
-  IonButton,
-  IonChip,
-  IonContent,
-  IonFooter,
-  IonHeader,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonMenu,
-  IonMenuToggle,
-  IonRouterOutlet,
-  IonSplitPane,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, IonMenu, IonMenuToggle, IonRouterOutlet, IonSplitPane } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import {
   bugOutline,
   businessOutline,
   cloudUploadOutline,
-  languageOutline,
   logOutOutline,
-  personCircleOutline,
   serverOutline,
   shieldCheckmarkOutline,
   speedometerOutline,
 } from 'ionicons/icons';
 import { AuthService } from '../../core/services/auth.service';
+import { DashboardService } from '../../core/services/dashboard.service';
 import { Role } from '../../models';
-import { LanguageService } from '../../core/services/language.service';
 
 interface MenuItem {
   path: string;
@@ -49,7 +31,7 @@ const MENU: MenuItem[] = [
   { path: '/import', labelKey: 'menu.import', icon: 'cloud-upload-outline', roles: ['ADMIN', 'ANALYST'] },
 ];
 
-/** Main layout: side menu (filtered by role) + header with user, language and logout. */
+/** Main layout: side menu (filtered by role) with the pending counter and the user card. */
 @Component({
   selector: 'app-shell',
   imports: [
@@ -58,28 +40,33 @@ const MENU: MenuItem[] = [
     TranslatePipe,
     IonSplitPane,
     IonMenu,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
-    IonList,
     IonMenuToggle,
-    IonItem,
     IonIcon,
-    IonLabel,
-    IonFooter,
-    IonChip,
     IonButton,
     IonRouterOutlet,
   ],
   templateUrl: './shell.component.html',
   styleUrls: ['./shell.component.scss'],
 })
-export class ShellComponent {
+export class ShellComponent implements OnInit {
   readonly auth = inject(AuthService);
-  readonly lang = inject(LanguageService);
+  private readonly dashboard = inject(DashboardService);
 
   readonly menu = computed(() => MENU.filter((item) => this.auth.hasRole(...item.roles)));
+
+  /** Vulnerabilities still open (GET /api/dashboard/summary → pending). 0 hides the badge. */
+  readonly pending = signal(0);
+
+  /** Initials of the user for the avatar (e.g. "Ana López" → "AL"). */
+  readonly initials = computed(() =>
+    (this.auth.user()?.fullName ?? '')
+      .split(' ')
+      .filter((w) => w.length > 0)
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join(''),
+  );
 
   constructor() {
     addIcons({
@@ -89,9 +76,14 @@ export class ShellComponent {
       businessOutline,
       cloudUploadOutline,
       logOutOutline,
-      languageOutline,
-      personCircleOutline,
       shieldCheckmarkOutline,
+    });
+  }
+
+  ngOnInit(): void {
+    this.dashboard.summary().subscribe({
+      next: (s) => this.pending.set(s.pending ?? 0),
+      error: () => this.pending.set(0),
     });
   }
 
