@@ -1,0 +1,8 @@
+stateDiagram-v2
+    direction LR
+    [*] --> OPEN: alta (CU3) o importación (CU6)
+    OPEN --> PENDING_REMEDIATION: con responsable
+    PENDING_REMEDIATION --> RESOLVED: con evidencia
+    RESOLVED --> CLOSED: verificación
+    RESOLVED --> PENDING_REMEDIATION: la corrección no funcionó
+    CLOSED --> [*]

@@ -1,0 +1,3358 @@
+{
+  "info": {
+    "_postman_id": "8c7b2f3e-5a41-4d6e-9f20-3b1a6c0e7d15",
+    "name": "VulnFollowUp API",
+    "description": "Pruebas reproducibles de la API de VulnFollowUp (Hito de Seguimiento).\n\nCómo ejecutarla:\n1. Importa esta colección y el entorno `VulnFollowUp.local.postman_environment.json`, y selecciona el entorno.\n2. Settings > General > desactiva *SSL certificate verification* (el certificado local es autofirmado).\n3. Botón *Run collection* y ejecuta las carpetas 00 a 07 en orden (la 08 es opcional).\n\nSe puede repetir las veces que haga falta: cada ejecución usa nombres y códigos nuevos (`runId`).\nPor línea de comandos: `backend/tests/run-newman.ps1`.\n\nAutor: Víctor de Lucas Fernández.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 · Preparación",
+      "description": "Comprueba que la API está levantada y genera un identificador único para esta ejecución (así la colección se puede repetir sin limpiar la base de datos).",
+      "item": [
+        {
+          "name": "Health -> UP",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Identificador de esta ejecución: los activos, códigos y proveedores que se crean lo llevan",
+                  "// para no chocar con ejecuciones anteriores (la colección es repetible).",
+                  "const runId = Date.now().toString().slice(-6);",
+                  "pm.collectionVariables.set(\"runId\", runId);",
+                  "pm.collectionVariables.set(\"assetName\", \"Postman asset \" + runId);",
+                  "pm.collectionVariables.set(\"vulnCode\", \"VFU-\" + runId + \"00\");",
+                  "pm.collectionVariables.set(\"providerName\", \"Postman provider \" + runId);",
+                  "pm.collectionVariables.set(\"importAttempts\", 0);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"El servicio responde UP\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"UP\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 · Autenticación (CU0)",
+      "description": "Login con los tres roles. Cada token se guarda en una variable de la colección y lo usan las carpetas siguientes.",
+      "item": [
+        {
+          "name": "Login ADMIN -> 200 + token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve un JWT y el rol ADMIN\", function () {",
+                  "    pm.expect(b.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(b.tokenType).to.eql(\"Bearer\");",
+                  "    pm.expect(b.roles).to.include(\"ADMIN\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenAdmin\", b.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUser}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login ANALYST -> 200 + token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve un JWT y el rol ANALYST\", function () {",
+                  "    pm.expect(b.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(b.tokenType).to.eql(\"Bearer\");",
+                  "    pm.expect(b.roles).to.include(\"ANALYST\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenAnalyst\", b.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{analystUser}}\",\n  \"password\": \"{{analystPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login VIEWER -> 200 + token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve un JWT y el rol VIEWER\", function () {",
+                  "    pm.expect(b.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(b.tokenType).to.eql(\"Bearer\");",
+                  "    pm.expect(b.roles).to.include(\"VIEWER\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenViewer\", b.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{viewerUser}}\",\n  \"password\": \"{{viewerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quién soy (VIEWER) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"El token identifica al usuario viewer\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.username).to.eql(\"viewer\");",
+                  "    pm.expect(b.roles).to.eql([\"VIEWER\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login con contraseña incorrecta -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(401);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"Credenciales incorrectas\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{analystUser}}\",\n  \"password\": \"contraseña-incorrecta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login sin contraseña -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{analystUser}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Seguridad: peticiones no autorizadas",
+      "description": "RBAC verificado en el servidor: sin token o con un token manipulado -> 401; con un rol sin permiso -> 403. Siempre con el mismo JSON de error.",
+      "item": [
+        {
+          "name": "Sin token -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(401);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Token manipulado -> 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"tokenFalso\", pm.collectionVariables.get(\"tokenViewer\") + \"x\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(401);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFalso}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "VIEWER crea un activo -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(403);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"No tiene permisos\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"No se debe crear\",\n  \"type\": \"API\",\n  \"owner\": \"Equipo Pruebas\",\n  \"environment\": \"TEST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "VIEWER importa vulnerabilidades -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(403);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ANALYST crea un proveedor TIC -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(403);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"No tiene permisos\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Proveedor no permitido\",\n  \"serviceProvided\": \"Prueba de permisos\",\n  \"criticality\": \"LOW\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Activos (CU2)",
+      "description": "Alta, validación, filtrado, edición con bloqueo optimista.",
+      "item": [
+        {
+          "name": "ANALYST crea un activo -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Se crea ACTIVO con los datos enviados\", function () {",
+                  "    pm.expect(b.id).to.be.a(\"number\");",
+                  "    pm.expect(b.name).to.eql(pm.collectionVariables.get(\"assetName\"));",
+                  "    pm.expect(b.status).to.eql(\"ACTIVE\");",
+                  "});",
+                  "pm.collectionVariables.set(\"assetId\", b.id);",
+                  "pm.collectionVariables.set(\"assetVersion\", b.version);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{assetName}}\",\n  \"type\": \"API\",\n  \"owner\": \"Equipo Postman\",\n  \"environment\": \"PRODUCTION\",\n  \"exposure\": \"INTERNET\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Activo con nombre repetido -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"Ya existe un activo\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{assetName}}\",\n  \"type\": \"API\",\n  \"owner\": \"Equipo Postman\",\n  \"environment\": \"PRODUCTION\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Activo sin tipo ni entorno -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"type\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Activo incompleto {{runId}}\",\n  \"owner\": \"Equipo Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Filtrar activos API de PRODUCTION (VIEWER) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const list = pm.response.json();",
+                  "pm.test(\"Todos cumplen el filtro y aparece el activo creado\", function () {",
+                  "    pm.expect(list.length).to.be.above(0);",
+                  "    list.forEach(a => { pm.expect(a.type).to.eql(\"API\"); pm.expect(a.environment).to.eql(\"PRODUCTION\"); });",
+                  "    pm.expect(list.map(a => a.id)).to.include(pm.collectionVariables.get(\"assetId\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets?type=API&environment=PRODUCTION",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "API"
+                },
+                {
+                  "key": "environment",
+                  "value": "PRODUCTION"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver el activo -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Es el activo creado\", function () {",
+                  "    pm.expect(pm.response.json().name).to.eql(pm.collectionVariables.get(\"assetName\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets",
+                "{{assetId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar el activo con la versión leída -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Se guarda el cambio y sube la versión\", function () {",
+                  "    pm.expect(b.owner).to.eql(\"Equipo Postman (editado)\");",
+                  "    pm.expect(b.version).to.be.above(Number(pm.collectionVariables.get(\"assetVersion\")));",
+                  "});",
+                  "pm.collectionVariables.set(\"assetVersion\", b.version);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets",
+                "{{assetId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{assetName}}\",\n  \"type\": \"API\",\n  \"owner\": \"Equipo Postman (editado)\",\n  \"environment\": \"PRODUCTION\",\n  \"exposure\": \"INTERNET\",\n  \"status\": \"ACTIVE\",\n  \"version\": {{assetVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar con una versión antigua -> 409 (bloqueo optimista)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Simula a otro usuario que editó el activo con la versión vieja (0) antes de recargar"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets",
+                "{{assetId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{assetName}}\",\n  \"type\": \"API\",\n  \"owner\": \"Otro usuario\",\n  \"environment\": \"PRODUCTION\",\n  \"exposure\": \"INTERNET\",\n  \"status\": \"ACTIVE\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Vulnerabilidades y ciclo de vida (CU3, CU4, CU5)",
+      "description": "Alta con validación CVSS, filtrado, revaloración y cambios de estado OPEN -> PENDING_REMEDIATION -> RESOLVED con sus reglas.",
+      "item": [
+        {
+          "name": "ANALYST registra una vulnerabilidad -> 201 (OPEN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Nace OPEN y el backend calcula la severidad CRITICAL\", function () {",
+                  "    pm.expect(b.status).to.eql(\"OPEN\");",
+                  "    pm.expect(b.severity).to.eql(\"CRITICAL\");",
+                  "    pm.expect(b.assets.map(a => a.id)).to.include(pm.collectionVariables.get(\"assetId\"));",
+                  "});",
+                  "pm.collectionVariables.set(\"vulnId\", b.id);",
+                  "pm.collectionVariables.set(\"vulnVersion\", b.version);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{vulnCode}}\",\n  \"title\": \"Inyección SQL en la API de Postman\",\n  \"description\": \"Vulnerabilidad sintética creada por la colección de pruebas.\",\n  \"publishedDate\": \"2026-12-01\",\n  \"cvssVersion\": \"3.1\",\n  \"cvssVector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\",\n  \"cvssScore\": 9.8,\n  \"assetIds\": [{{assetId}}],\n  \"references\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CVSS 4.0 con vector 3.1 -> 400 (ejemplo del enunciado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"versión 3.1\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"VFU-{{runId}}91\",\n  \"title\": \"CVSS incoherente\",\n  \"description\": \"La versión no corresponde al vector.\",\n  \"publishedDate\": \"2026-12-01\",\n  \"cvssVersion\": \"4.0\",\n  \"cvssVector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\",\n  \"cvssScore\": 9.8,\n  \"assetIds\": [{{assetId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Puntuación 11.5 -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"cvssScore\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"VFU-{{runId}}92\",\n  \"title\": \"Puntuación fuera de rango\",\n  \"description\": \"CVSS va de 0.0 a 10.0.\",\n  \"publishedDate\": \"2026-12-01\",\n  \"cvssVersion\": \"3.1\",\n  \"cvssVector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\",\n  \"cvssScore\": 11.5,\n  \"assetIds\": [{{assetId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Código repetido -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"Ya existe\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{vulnCode}}\",\n  \"title\": \"Duplicada\",\n  \"description\": \"Mismo código que la anterior.\",\n  \"publishedDate\": \"2026-12-01\",\n  \"cvssVersion\": \"3.1\",\n  \"cvssVector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\",\n  \"cvssScore\": 9.8,\n  \"assetIds\": [{{assetId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Filtrar CRITICAL + OPEN (VIEWER) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Respuesta paginada y todas cumplen el filtro\", function () {",
+                  "    pm.expect(p).to.have.property(\"totalElements\");",
+                  "    p.content.forEach(v => { pm.expect(v.severity).to.eql(\"CRITICAL\"); pm.expect(v.status).to.eql(\"OPEN\"); });",
+                  "});",
+                  "pm.test(\"Incluye la vulnerabilidad recién creada\", function () {",
+                  "    pm.expect(p.content.map(v => v.code)).to.include(pm.collectionVariables.get(\"vulnCode\"));",
+                  "});",
+                  "pm.test(\"Ordenadas de mayor a menor CVSS\", function () {",
+                  "    const s = p.content.map(v => v.cvssScore);",
+                  "    pm.expect(s).to.eql([...s].sort((a, b) => b - a));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities?severity=CRITICAL&status=OPEN&size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ],
+              "query": [
+                {
+                  "key": "severity",
+                  "value": "CRITICAL"
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN"
+                },
+                {
+                  "key": "size",
+                  "value": "100"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar por texto (q) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Encuentra exactamente la vulnerabilidad buscada\", function () {",
+                  "    const p = pm.response.json();",
+                  "    pm.expect(p.totalElements).to.eql(1);",
+                  "    pm.expect(p.content[0].code).to.eql(pm.collectionVariables.get(\"vulnCode\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities?q={{vulnCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{vulnCode}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Responsables asignables (ANALYST) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const users = pm.response.json();",
+                  "const analyst = users.find(u => u.username === pm.collectionVariables.get(\"analystUser\") || u.username === pm.environment.get(\"analystUser\"));",
+                  "pm.test(\"El analyst se puede asignar y el viewer no\", function () {",
+                  "    pm.expect(analyst).to.be.an(\"object\");",
+                  "    pm.expect(users.map(u => u.username)).to.not.include(\"viewer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"analystId\", analyst.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/assignable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "assignable"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pasar a PENDING_REMEDIATION sin responsable -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"responsable\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PENDING_REMEDIATION\",\n  \"version\": {{vulnVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pasar a PENDING_REMEDIATION con responsable -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Cambia de estado y queda asignada\", function () {",
+                  "    pm.expect(b.status).to.eql(\"PENDING_REMEDIATION\");",
+                  "    pm.expect(b.assignee.id).to.eql(pm.collectionVariables.get(\"analystId\"));",
+                  "});",
+                  "pm.collectionVariables.set(\"vulnVersion\", b.version);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PENDING_REMEDIATION\",\n  \"assigneeId\": {{analystId}},\n  \"targetDate\": \"2027-01-15\",\n  \"comment\": \"Asignada desde Postman\",\n  \"version\": {{vulnVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Revalorar con CVSS incoherente -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"formato Base\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/assessment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "assessment"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cvssVersion\": \"3.1\",\n  \"cvssVector\": \"CVSS:3.1/AV:N/AC:L\",\n  \"cvssScore\": 7.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Revalorar CVSS (9.8 -> 7.5) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"La severidad se recalcula a HIGH\", function () {",
+                  "    pm.expect(Number(b.cvssScore)).to.eql(7.5);",
+                  "    pm.expect(b.severity).to.eql(\"HIGH\");",
+                  "});",
+                  "pm.collectionVariables.set(\"vulnVersion\", b.version);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/assessment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "assessment"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cvssVersion\": \"3.1\",\n  \"cvssVector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H\",\n  \"cvssScore\": 7.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Histórico de valoraciones -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Guarda la valoración inicial y la nueva\", function () {",
+                  "    const scores = pm.response.json().map(a => Number(a.cvssScore));",
+                  "    pm.expect(scores).to.include(9.8);",
+                  "    pm.expect(scores).to.include(7.5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/assessments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "assessments"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Marcar RESOLVED sin evidencia -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"evidencia\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"version\": {{vulnVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Marcar RESOLVED con evidencia -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Queda RESOLVED y la evidencia se guarda en el historial\", function () {",
+                  "    pm.expect(b.status).to.eql(\"RESOLVED\");",
+                  "    pm.expect(b.comments.some(c => c.evidence && c.evidence.includes(\"abc123\"))).to.be.true;",
+                  "});",
+                  "pm.collectionVariables.set(\"vulnVersion\", b.version);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"comment\": \"Corregida con consultas preparadas\",\n  \"evidence\": \"Commit abc123 + prueba de regresión en verde\",\n  \"version\": {{vulnVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Volver de RESOLVED a OPEN -> 400 (transición no permitida)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"OPEN\",\n  \"version\": {{vulnVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "VIEWER cambia un estado -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(403);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities/{{vulnId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities",
+                "{{vulnId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED\",\n  \"version\": {{vulnVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Importación masiva JSON (CU6)",
+      "description": "Importación asíncrona: responde 202 al momento y el trabajo se ejecuta en un ExecutorService. Un lote correcto de 20 se guarda entero; un lote con un solo error hace rollback y no guarda ninguno.",
+      "item": [
+        {
+          "name": "Importar 20 vulnerabilidades válidas -> 202",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Genera 20 vulnerabilidades válidas con códigos únicos de esta ejecución",
+                  "const runId = pm.collectionVariables.get(\"runId\");",
+                  "const asset = pm.collectionVariables.get(\"assetName\");",
+                  "const tipos = [",
+                  "    { v: \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\", s: 9.8, sev: \"CRITICAL\" },",
+                  "    { v: \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H\", s: 7.5, sev: \"HIGH\" },",
+                  "    { v: \"CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N\", s: 6.1, sev: \"MEDIUM\" },",
+                  "    { v: \"CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N\", s: 3.1, sev: \"LOW\" }",
+                  "];",
+                  "const records = [];",
+                  "for (let i = 1; i <= 20; i++) {",
+                  "    const t = tipos[i % tipos.length];",
+                  "    records.push({",
+                  "        code: \"VFU-\" + runId + String(i).padStart(2, \"0\"),",
+                  "        title: \"Hallazgo importado \" + i + \" (Postman \" + runId + \")\",",
+                  "        description: \"Registro sintético para probar la importación masiva.\",",
+                  "        publishedDate: \"2026-11-\" + String(i).padStart(2, \"0\"),",
+                  "        cvssVersion: \"3.1\", cvssVector: t.v, cvssScore: t.s, severity: t.sev,",
+                  "        status: \"OPEN\", assets: [asset], references: []",
+                  "    });",
+                  "}",
+                  "pm.collectionVariables.set(\"importOkBody\", JSON.stringify(records, null, 2));",
+                  "pm.collectionVariables.set(\"importOkFirstCode\", records[0].code);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Responde al momento con el trabajo y la cabecera Location\", function () {",
+                  "    pm.expect(b.jobId).to.be.a(\"string\");",
+                  "    pm.expect([\"PENDING\", \"RUNNING\", \"DONE\", \"FAILED\"]).to.include(b.status);",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/imports/\" + b.jobId);",
+                  "});",
+                  "pm.collectionVariables.set(\"jobOk\", b.jobId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{importOkBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Estado del lote válido -> DONE (20 importadas)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Pequeña espera entre consultas del estado del trabajo",
+                  "setTimeout(function () {}, 400);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// La importación va en segundo plano: si aún está PENDING o RUNNING se repite esta",
+                  "// petición (máx. 20 veces) antes de pasar a la siguiente. Solo funciona en el Runner.",
+                  "const b = pm.response.json();",
+                  "const intentos = Number(pm.collectionVariables.get(\"importAttempts\") || 0);",
+                  "if ((b.status === \"PENDING\" || b.status === \"RUNNING\") && intentos < 20) {",
+                  "    pm.collectionVariables.set(\"importAttempts\", intentos + 1);",
+                  "    postman.setNextRequest(pm.info.requestName);",
+                  "    return;",
+                  "}",
+                  "pm.collectionVariables.set(\"importAttempts\", 0);",
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"El trabajo termina en DONE\", function () { pm.expect(b.status).to.eql(\"DONE\"); });",
+                  "pm.test(\"Lo ha ejecutado un hilo del ExecutorService (vfu-import-N)\", function () {",
+                  "    pm.expect(b.thread).to.match(/^vfu-import-\\d+$/);",
+                  "});",
+                  "",
+                  "pm.test(\"Se han importado las 20\", function () { pm.expect(b.imported).to.eql(20); pm.expect(b.errors).to.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/{{jobOk}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "{{jobOk}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Las importadas ya se pueden consultar -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Están las 20 del lote\", function () {",
+                  "    pm.expect(pm.response.json().totalElements).to.eql(20);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities?q=Postman {{runId}}&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Postman {{runId}}"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Importar un lote con 2 errores -> 202",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 19 registros válidos + 1 con la severidad que no cuadra con la puntuación.",
+                  "// Como la importación es TODO o NADA, no se debe guardar ninguno de los 20.",
+                  "const runId = pm.collectionVariables.get(\"runId\");",
+                  "const asset = pm.collectionVariables.get(\"assetName\");",
+                  "const records = [];",
+                  "for (let i = 51; i <= 70; i++) {",
+                  "    records.push({",
+                  "        code: \"VFU-\" + runId + i,",
+                  "        title: \"Lote con errores \" + i,",
+                  "        description: \"Este lote no se debe guardar.\",",
+                  "        publishedDate: \"2026-11-20\",",
+                  "        cvssVersion: \"3.1\", cvssVector: \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\",",
+                  "        cvssScore: 9.8, severity: \"CRITICAL\", status: \"OPEN\", assets: [asset]",
+                  "    });",
+                  "}",
+                  "records[19].severity = \"LOW\";                 // ejemplo del enunciado: LOW con 9.8",
+                  "records[10].assets = [\"Activo que no existe\"]; // referencia rota",
+                  "pm.collectionVariables.set(\"importBadBody\", JSON.stringify(records, null, 2));",
+                  "pm.collectionVariables.set(\"importBadFirstCode\", records[0].code);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Responde al momento con el trabajo y la cabecera Location\", function () {",
+                  "    pm.expect(b.jobId).to.be.a(\"string\");",
+                  "    pm.expect([\"PENDING\", \"RUNNING\", \"DONE\", \"FAILED\"]).to.include(b.status);",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/imports/\" + b.jobId);",
+                  "});",
+                  "pm.collectionVariables.set(\"jobBad\", b.jobId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{importBadBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Estado del lote con errores -> FAILED con el informe",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Pequeña espera entre consultas del estado del trabajo",
+                  "setTimeout(function () {}, 400);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// La importación va en segundo plano: si aún está PENDING o RUNNING se repite esta",
+                  "// petición (máx. 20 veces) antes de pasar a la siguiente. Solo funciona en el Runner.",
+                  "const b = pm.response.json();",
+                  "const intentos = Number(pm.collectionVariables.get(\"importAttempts\") || 0);",
+                  "if ((b.status === \"PENDING\" || b.status === \"RUNNING\") && intentos < 20) {",
+                  "    pm.collectionVariables.set(\"importAttempts\", intentos + 1);",
+                  "    postman.setNextRequest(pm.info.requestName);",
+                  "    return;",
+                  "}",
+                  "pm.collectionVariables.set(\"importAttempts\", 0);",
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"El trabajo termina en FAILED\", function () { pm.expect(b.status).to.eql(\"FAILED\"); });",
+                  "pm.test(\"Lo ha ejecutado un hilo del ExecutorService (vfu-import-N)\", function () {",
+                  "    pm.expect(b.thread).to.match(/^vfu-import-\\d+$/);",
+                  "});",
+                  "",
+                  "pm.test(\"No se ha importado ninguna y el informe dice qué registro falla\", function () {",
+                  "    pm.expect(b.imported).to.eql(0);",
+                  "    const txt = b.errors.join(\" | \");",
+                  "    pm.expect(txt).to.include(\"Registro 20\");",
+                  "    pm.expect(txt).to.include(\"LOW\");",
+                  "    pm.expect(txt).to.include(\"Activo que no existe\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/{{jobBad}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "{{jobBad}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rollback: los 18 registros válidos del lote NO están -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"No se ha guardado nada del lote erróneo\", function () {",
+                  "    pm.expect(pm.response.json().totalElements).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vulnerabilities?q={{importBadFirstCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vulnerabilities"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{importBadFirstCode}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "JSON mal formado -> 202 y luego FAILED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Responde al momento con el trabajo y la cabecera Location\", function () {",
+                  "    pm.expect(b.jobId).to.be.a(\"string\");",
+                  "    pm.expect([\"PENDING\", \"RUNNING\", \"DONE\", \"FAILED\"]).to.include(b.status);",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/imports/\" + b.jobId);",
+                  "});",
+                  "pm.collectionVariables.set(\"jobMalformed\", b.jobId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[ { \"code\": \"VFU-1\", ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Estado del JSON mal formado -> FAILED",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Pequeña espera entre consultas del estado del trabajo",
+                  "setTimeout(function () {}, 400);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// La importación va en segundo plano: si aún está PENDING o RUNNING se repite esta",
+                  "// petición (máx. 20 veces) antes de pasar a la siguiente. Solo funciona en el Runner.",
+                  "const b = pm.response.json();",
+                  "const intentos = Number(pm.collectionVariables.get(\"importAttempts\") || 0);",
+                  "if ((b.status === \"PENDING\" || b.status === \"RUNNING\") && intentos < 20) {",
+                  "    pm.collectionVariables.set(\"importAttempts\", intentos + 1);",
+                  "    postman.setNextRequest(pm.info.requestName);",
+                  "    return;",
+                  "}",
+                  "pm.collectionVariables.set(\"importAttempts\", 0);",
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"El trabajo termina en FAILED\", function () { pm.expect(b.status).to.eql(\"FAILED\"); });",
+                  "pm.test(\"Lo ha ejecutado un hilo del ExecutorService (vfu-import-N)\", function () {",
+                  "    pm.expect(b.thread).to.match(/^vfu-import-\\d+$/);",
+                  "});",
+                  "",
+                  "pm.test(\"Explica que no es un JSON válido\", function () {",
+                  "    pm.expect(b.errors.join(\" \")).to.include(\"JSON\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/{{jobMalformed}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "{{jobMalformed}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Contadores compartidos (AtomicInteger) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const s = pm.response.json();",
+                  "pm.test(\"Hay al menos 1 importación correcta y 2 fallidas\", function () {",
+                  "    pm.expect(s.succeededImports).to.be.at.least(1);",
+                  "    pm.expect(s.failedImports).to.be.at.least(2);",
+                  "    pm.expect(s.importedRecords).to.be.at.least(20);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "stats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Proveedores TIC e informes (CU7)",
+      "description": "Consulta para cualquier rol, alta solo ADMIN, regla 'en riesgo' e informe de pendientes con la consulta JDBC.",
+      "item": [
+        {
+          "name": "Listar proveedores (VIEWER) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const list = pm.response.json();",
+                  "const hs = list.find(p => p.name === \"HostingSur S.L.\");",
+                  "pm.test(\"Cada proveedor indica si está en riesgo\", function () {",
+                  "    list.forEach(p => pm.expect(p).to.have.property(\"atRisk\"));",
+                  "});",
+                  "pm.test(\"HostingSur está en riesgo por Spring4Shell\", function () {",
+                  "    pm.expect(hs.atRisk).to.be.true;",
+                  "    pm.expect(hs.riskReasons.join(\" \")).to.include(\"CVE-2022-22965\");",
+                  "});",
+                  "pm.test(\"QA Testing (LOW) no está en riesgo\", function () {",
+                  "    pm.expect(list.find(p => p.name === \"QA Testing Partners S.L.\").atRisk).to.be.false;",
+                  "});",
+                  "pm.collectionVariables.set(\"hostingSurId\", hs.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Informe de HostingSur (consulta JDBC) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Pendientes de sus activos, de más a menos grave\", function () {",
+                  "    pm.expect(r.provider).to.eql(\"HostingSur S.L.\");",
+                  "    pm.expect(r.pendingCount).to.eql(r.pending.length);",
+                  "    const s = r.pending.map(v => Number(v.cvssScore));",
+                  "    pm.expect(s).to.eql([...s].sort((a, b) => b - a));",
+                  "    pm.expect(r.pending[0].code).to.eql(\"CVE-2022-22965\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/{{hostingSurId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "{{hostingSurId}}",
+                "report"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Informe general de pendientes -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Solo incluye OPEN y PENDING_REMEDIATION\", function () {",
+                  "    pm.response.json().forEach(v => pm.expect([\"OPEN\", \"PENDING_REMEDIATION\"]).to.include(v.status));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "pending"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ADMIN da de alta un proveedor -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Se crea enlazado al activo de la prueba\", function () {",
+                  "    pm.expect(b.name).to.eql(pm.collectionVariables.get(\"providerName\"));",
+                  "    pm.expect(b.assets.map(a => a.id)).to.include(pm.collectionVariables.get(\"assetId\"));",
+                  "    pm.expect(b.version).to.be.a(\"number\");",
+                  "});",
+                  "pm.collectionVariables.set(\"providerId\", b.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{providerName}}\",\n  \"serviceProvided\": \"Servicio de pruebas automatizadas\",\n  \"criticality\": \"HIGH\",\n  \"contractRef\": \"PM-{{runId}}\",\n  \"nextReviewDate\": \"2027-06-30\",\n  \"contactEmail\": \"soporte@postman.example\",\n  \"assetIds\": [{{assetId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Proveedor con nombre repetido -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(409);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"Ya existe\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{providerName}}\",\n  \"serviceProvided\": \"Duplicado\",\n  \"criticality\": \"LOW\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Proveedor con email no válido -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"JSON de error común (status, error, message)\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.status).to.eql(400);",
+                  "    pm.expect(b).to.have.property(\"error\");",
+                  "    pm.expect(b).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"El mensaje explica el motivo\", function () {",
+                  "    pm.expect(JSON.stringify(pm.response.json())).to.include(\"contactEmail\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Proveedor email {{runId}}\",\n  \"serviceProvided\": \"Prueba\",\n  \"criticality\": \"LOW\",\n  \"contactEmail\": \"esto-no-es-un-email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Dashboard (CU5)",
+      "description": "Resumen para cualquier rol.",
+      "item": [
+        {
+          "name": "Resumen del dashboard (VIEWER) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const d = pm.response.json();",
+                  "pm.test(\"Los totales cuadran\", function () {",
+                  "    const sumSev = Object.values(d.bySeverity).reduce((a, b) => a + b, 0);",
+                  "    const sumSt = Object.values(d.byStatus).reduce((a, b) => a + b, 0);",
+                  "    pm.expect(sumSev).to.eql(d.total);",
+                  "    pm.expect(sumSt).to.eql(d.total);",
+                  "    pm.expect(d.pending).to.eql(d.byStatus.OPEN + d.byStatus.PENDING_REMEDIATION);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenViewer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · (Opcional) Subida de fichero multipart",
+      "description": "Misma importación pero enviando el fichero data/vulnerabilities_with_errors.json como multipart. En Newman, ejecútalo con --working-dir apuntando a la carpeta vulnfollowup (ver run-newman.ps1). En la app de Postman, si no encuentra el fichero, selecciónalo en Body > form-data > file.",
+      "item": [
+        {
+          "name": "Subir data/vulnerabilities_with_errors.json -> 202",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Responde al momento con el trabajo y la cabecera Location\", function () {",
+                  "    pm.expect(b.jobId).to.be.a(\"string\");",
+                  "    pm.expect([\"PENDING\", \"RUNNING\", \"DONE\", \"FAILED\"]).to.include(b.status);",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/imports/\" + b.jobId);",
+                  "});",
+                  "pm.collectionVariables.set(\"jobFile\", b.jobId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/vulnerabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "data/vulnerabilities_with_errors.json"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Estado del fichero con errores -> FAILED",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Pequeña espera entre consultas del estado del trabajo",
+                  "setTimeout(function () {}, 400);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// La importación va en segundo plano: si aún está PENDING o RUNNING se repite esta",
+                  "// petición (máx. 20 veces) antes de pasar a la siguiente. Solo funciona en el Runner.",
+                  "const b = pm.response.json();",
+                  "const intentos = Number(pm.collectionVariables.get(\"importAttempts\") || 0);",
+                  "if ((b.status === \"PENDING\" || b.status === \"RUNNING\") && intentos < 20) {",
+                  "    pm.collectionVariables.set(\"importAttempts\", intentos + 1);",
+                  "    postman.setNextRequest(pm.info.requestName);",
+                  "    return;",
+                  "}",
+                  "pm.collectionVariables.set(\"importAttempts\", 0);",
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"El trabajo termina en FAILED\", function () { pm.expect(b.status).to.eql(\"FAILED\"); });",
+                  "pm.test(\"Lo ha ejecutado un hilo del ExecutorService (vfu-import-N)\", function () {",
+                  "    pm.expect(b.thread).to.match(/^vfu-import-\\d+$/);",
+                  "});",
+                  "",
+                  "pm.test(\"Detecta los 6 errores del fichero\", function () {",
+                  "    const txt = b.errors.join(\" | \");",
+                  "    [\"VFU-0901\", \"VFU-0902\", \"VFU-0903\", \"VFU-0904\", \"VFU-0905\", \"duplicado\"].forEach(e => pm.expect(txt).to.include(e));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/imports/{{jobFile}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "imports",
+                "{{jobFile}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAnalyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "assetName",
+      "value": ""
+    },
+    {
+      "key": "vulnCode",
+      "value": ""
+    },
+    {
+      "key": "providerName",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenAnalyst",
+      "value": ""
+    },
+    {
+      "key": "tokenViewer",
+      "value": ""
+    },
+    {
+      "key": "tokenFalso",
+      "value": ""
+    },
+    {
+      "key": "assetId",
+      "value": ""
+    },
+    {
+      "key": "assetVersion",
+      "value": ""
+    },
+    {
+      "key": "vulnId",
+      "value": ""
+    },
+    {
+      "key": "vulnVersion",
+      "value": ""
+    },
+    {
+      "key": "analystId",
+      "value": ""
+    },
+    {
+      "key": "importOkBody",
+      "value": ""
+    },
+    {
+      "key": "importOkFirstCode",
+      "value": ""
+    },
+    {
+      "key": "importBadBody",
+      "value": ""
+    },
+    {
+      "key": "importBadFirstCode",
+      "value": ""
+    },
+    {
+      "key": "importAttempts",
+      "value": ""
+    },
+    {
+      "key": "jobOk",
+      "value": ""
+    },
+    {
+      "key": "jobBad",
+      "value": ""
+    },
+    {
+      "key": "jobMalformed",
+      "value": ""
+    },
+    {
+      "key": "jobFile",
+      "value": ""
+    },
+    {
+      "key": "hostingSurId",
+      "value": ""
+    },
+    {
+      "key": "providerId",
+      "value": ""
+    }
+  ]
+}

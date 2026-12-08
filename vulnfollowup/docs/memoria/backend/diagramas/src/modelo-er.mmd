@@ -1,0 +1,79 @@
+erDiagram
+    APP_USER }o--o{ APP_ROLE : "app_user_role"
+    ICT_PROVIDER |o--o{ ASSET : "presta"
+    VULNERABILITY }o--o{ ASSET : "vulnerability_asset"
+    APP_USER |o--o{ VULNERABILITY : "responsable (assignee)"
+    VULNERABILITY ||--o{ CVSS_ASSESSMENT : "histórico de valoraciones"
+    VULNERABILITY ||--o{ VULN_COMMENT : "comentarios y evidencias"
+
+    APP_USER {
+        bigint id PK
+        varchar username UK
+        varchar full_name
+        varchar password "hash BCrypt"
+        boolean enabled
+    }
+    APP_ROLE {
+        bigint id PK
+        varchar name UK "ADMIN | ANALYST | VIEWER"
+    }
+    ICT_PROVIDER {
+        bigint id PK
+        varchar name UK
+        varchar service_provided
+        varchar criticality "LOW..CRITICAL"
+        varchar contract_ref
+        date next_review_date
+        varchar contact_email
+        bigint version "bloqueo optimista"
+    }
+    ASSET {
+        bigint id PK
+        varchar name UK
+        varchar type
+        varchar owner "responsable"
+        varchar environment
+        varchar status "ACTIVE | INACTIVE"
+        varchar exposure "INTERNET | INTERNAL"
+        bigint provider_id FK
+        bigint version "bloqueo optimista"
+    }
+    VULNERABILITY {
+        bigint id PK
+        varchar code UK "CVE-xxxx o VFU-xxxx"
+        varchar title
+        text description
+        date published_date
+        varchar status "OPEN..CLOSED"
+        varchar cvss_version "3.1 | 4.0"
+        varchar cvss_vector
+        numeric cvss_score "0.0 - 10.0"
+        varchar severity
+        bigint assignee_id FK
+        date target_date
+        bigint version "bloqueo optimista"
+    }
+    CVSS_ASSESSMENT {
+        bigint id PK
+        bigint vulnerability_id FK
+        varchar cvss_version
+        varchar cvss_vector
+        numeric cvss_score
+        varchar assessed_by
+        timestamp assessed_at
+    }
+    VULN_COMMENT {
+        bigint id PK
+        bigint vulnerability_id FK
+        varchar author
+        text text
+        text evidence
+    }
+    AUDIT_LOG {
+        bigint id PK
+        varchar entity_type
+        bigint entity_id
+        varchar action
+        varchar username
+        timestamp created_at
+    }

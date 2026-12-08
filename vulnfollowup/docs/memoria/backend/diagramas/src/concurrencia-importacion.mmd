@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    participant A as Analista A
+    participant B as Analista B
+    participant C as ImportController
+    participant S as ImportJobService
+    participant X as ExecutorService (2 hilos)
+    participant L as importLock (ReentrantLock justo)
+    participant I as VulnerabilityImporter (@Transactional)
+    A->>C: POST /api/imports/vulnerabilities (fichero 1)
+    C->>S: submit()
+    S->>S: jobs.put(job1) en ConcurrentHashMap
+    S->>X: submit(run job1)
+    C-->>A: 202 Accepted + Location
+    B->>C: POST /api/imports/vulnerabilities (fichero 2)
+    C->>S: submit()
+    S->>X: submit(run job2)
+    C-->>B: 202 Accepted + Location
+    par hilo vfu-import-1
+        X->>L: lock() (lo consigue)
+        L->>I: importAll(fichero 1)
+        I-->>L: 23 guardadas (commit)
+        L->>L: unlock() en finally
+    and hilo vfu-import-2
+        X->>L: lock() (espera a que se libere)
+        L->>I: importAll(fichero 2)
+        I-->>L: errores, rollback
+        L->>L: unlock() en finally
+    end
+    Note over S: succeededImports, failedImports e importedRecords son AtomicInteger
+    A->>C: GET /api/imports/{job1}
+    C-->>A: 200 DONE, imported = 23
+    B->>C: GET /api/imports/{job2}
+    C-->>B: 200 FAILED + informe de errores

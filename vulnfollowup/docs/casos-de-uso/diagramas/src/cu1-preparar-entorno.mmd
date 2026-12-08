@@ -1,0 +1,24 @@
+flowchart TD
+    A([docker compose up]) --> B["Spring Boot lee application.yml<br/>+ variables de entorno (.env)"]
+    B --> C{"¿Están DB_PASSWORD, JWT_SECRET<br/>y el certificado SSL?"}
+    C -- No --> X["El arranque se detiene con un<br/>mensaje que dice qué falta"]
+    C -- Sí --> D["Flyway: V1 esquema, V2 roles y<br/>usuarios (BCrypt) si la BD es nueva"]
+    D --> E["Hibernate valida que las<br/>entidades cuadran con las tablas"]
+    E --> F{"¿Tabla asset vacía?"}
+    F -- No --> G["No se cargan activos<br/>(no duplica al reiniciar)"]
+    F -- Sí --> H{"¿assets.json válido?<br/>(Bean Validation de todos)"}
+    H -- No --> HE["Log con registro y campo erróneos<br/>No se guarda ninguno"]
+    H -- Sí --> HI["Guarda los 10 activos<br/>en UNA transacción"]
+    G & HE & HI --> P{"¿Tabla ict_provider vacía?"}
+    P -- No --> Q["No se cargan proveedores"]
+    P -- Sí --> R{"¿Todos los activos que nombra<br/>providers.json existen?"}
+    R -- No --> RE["Log de errores<br/>No se guarda ninguno"]
+    R -- Sí --> RI["Guarda 6 proveedores y enlaza<br/>sus activos (1 transacción)"]
+    Q & RE & RI --> V{"¿Tabla vulnerability vacía?"}
+    V -- No --> W["No se cargan vulnerabilidades"]
+    V -- Sí --> Y["Importador transaccional (CU6)<br/>con vulnerabilities_ok.json"]
+    W & Y --> Z(["API lista en https://localhost:8443<br/>/actuator/health = UP"])
+    classDef err fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef ok fill:#e3f4e8,stroke:#27ae60,color:#145a32
+    class X,HE,RE err
+    class Z ok

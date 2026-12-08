@@ -1,0 +1,18 @@
+flowchart TD
+    A([Usuario autenticado]) --> B{"¿Operación?"}
+    B -- "POST o PUT /api/providers" --> C{"¿Rol ADMIN?<br/>@PreAuthorize"}
+    C -- No --> E403["403 (también un ANALYST)"]
+    C -- Sí --> D{"¿Datos válidos? nombre único,<br/>criticidad, email, assetIds existen,<br/>version en PUT"}
+    D -- No --> E4xx["400 / 409"]
+    D -- Sí --> F["Guarda el proveedor y enlaza sus activos<br/>(JPA) + audit_log"]
+    F --> G["201 / 200"]
+    B -- "GET /api/providers/{id}/report" --> H["PendingVulnerabilityDao (JDBC):<br/>SQL a mano con NamedParameterJdbcTemplate<br/>vulnerabilidades OPEN o PENDING de sus activos"]
+    H --> I["ProviderRiskEvaluator"]
+    I --> R1{"R1: ¿proveedor HIGH/CRITICAL con<br/>alguna CRITICAL pendiente?"}
+    I --> R2{"R2: ¿nextReviewDate<br/>ya ha pasado?"}
+    R1 & R2 --> J["atRisk = R1 o R2<br/>+ lista de motivos"]
+    J --> K["200 OK: informe ordenado por CVSS,<br/>pendientes vencidas marcadas (overdue)"]
+    classDef err fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef ok fill:#e3f4e8,stroke:#27ae60,color:#145a32
+    class E403,E4xx err
+    class G,K ok

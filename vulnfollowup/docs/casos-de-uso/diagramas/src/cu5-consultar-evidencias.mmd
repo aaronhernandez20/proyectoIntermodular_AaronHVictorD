@@ -1,0 +1,15 @@
+flowchart TD
+    A([VIEWER, ANALYST o ADMIN]) --> B["GET /api/vulnerabilities?severity=&status=<br/>&assetId=&assigneeId=&minScore=&maxScore=<br/>&q=&page=&size=&sort="]
+    B --> C{"¿Token válido?"}
+    C -- No --> E401["401"]
+    C -- Sí --> D{"¿Parámetros válidos?<br/>enums, minScore ≤ maxScore,<br/>campo de orden permitido"}
+    D -- No --> E400["400 con el parámetro erróneo"]
+    D -- Sí --> F["Specification de JPA: solo añade<br/>al WHERE los filtros que llegan"]
+    F --> G["Página ordenada por CVSS desc<br/>(máx. 100 por página)"]
+    G --> H["200 OK: content, totalElements, totalPages"]
+    H --> I["GET /api/vulnerabilities/{id}<br/>detalle + comentarios con evidencias"]
+    H --> J["GET /api/dashboard/summary<br/>por severidad, por estado,<br/>pendientes y vencidas (GROUP BY)"]
+    classDef err fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef ok fill:#e3f4e8,stroke:#27ae60,color:#145a32
+    class E401,E400 err
+    class H,I,J ok
