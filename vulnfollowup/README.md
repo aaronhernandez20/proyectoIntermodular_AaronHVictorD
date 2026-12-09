@@ -47,7 +47,7 @@ vulnfollowup/
 ├── database/                schema.sql, data.sql and the ER model
 ├── data/                    initial JSON files (assets, providers, 23 vulnerabilities, file with errors)
 ├── desktop-client/          Web client: Ionic + Angular (DI)
-├── android-app/             Android app (PMDM)
+├── android-app/             Android app: Kotlin + Jetpack Compose (PMDM), see android-app/README.md
 ├── docs/                    API, use cases, UI/UX, evidence, sustainability, English, IPE, SGE…
 ├── docker-compose.yml       PostgreSQL + backend
 ├── .env.example             template for the secrets (the real .env is never committed)
@@ -66,6 +66,7 @@ vulnfollowup/
 | Infrastructure | Docker Engine 29.10 + Docker Compose v5.8, embedded Tomcat on **HTTPS port 8443**, certificate created with **keytool** (PKCS12) |
 | Tests | JUnit 5.11, Mockito 5.14, Spring Security Test; Postman 12.39 / Newman 6.2 |
 | Web client | Ionic 9 + Angular 22 (see [`desktop-client/README.md`](desktop-client/README.md)) |
+| Android app | Kotlin 2.2 + Jetpack Compose (Material 3, Compose BOM 2026.02.01), Retrofit 3 + OkHttp 4.12, kotlinx.serialization 1.9, minSdk 26 / targetSdk 37 (see [`android-app/README.md`](android-app/README.md)) |
 
 ## Requirements
 - **Docker Desktop** (recommended). Nothing else is needed to run the backend.
@@ -89,6 +90,7 @@ powershell -ExecutionPolicy Bypass -File backend\scripts\generate-cert.ps1
 # Linux / macOS / Git Bash:  bash backend/scripts/generate-cert.sh
 ```
 The script uses `keytool` to create a self-signed certificate (RSA 2048, valid for 365 days, for `localhost`, `127.0.0.1` and `10.0.2.2`, the Android emulator) in `certs/vulnfollowup.p12`, protected with `SSL_KEYSTORE_PASSWORD`. The `certs/` folder is in `.gitignore`.
+The same script also exports the **public** certificate to `android-app/app/src/debug/res/raw/vulnfollowup_local.crt`, so the Android app (debug build) trusts this local server over HTTPS without turning off TLS checks.
 
 ### 3. Start the database and the backend
 ```powershell
