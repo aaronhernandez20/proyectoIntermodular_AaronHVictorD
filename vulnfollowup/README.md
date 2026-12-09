@@ -176,8 +176,14 @@ The collection can run again and again without resetting the database: every run
 The full contract, with request and response examples, is in [`docs/api/README.md`](docs/api/README.md).
 
 ## UI/UX Design & Prototypes
-- **Figma (public, read-only):** _link pending, added by Aarón Hernández_
-- Static export of the wireframes (PDF / PNG): [`docs/ui`](docs/ui)
+- **Figma (public, read-only):** [VulnFollowUp – Wireframes](https://www.figma.com/design/58M06ufFitoNzHNUolLmsS/VulnFollowUp-%E2%80%93-Wireframes) — by Aarón Hernández
+- Low-fidelity wireframes of the main screens, for desktop (1440×900) and mobile (390×844):
+
+| Desktop | Mobile |
+|---|---|
+| D1 Login · D2 Dashboard · D3 Vulnerabilities · D4 New vulnerability (CVSS) · D5 Assets · D6 ICT providers (DORA) · D7 JSON import | M1 Login · M2 Side menu · M3 Assets · M4 Vulnerabilities · M5 Dashboard |
+
+- Static export of the wireframes (SVG + PNG): [`docs/ui`](docs/ui)
 - Style guide of the web client: [`docs/di/style-guide.md`](docs/di/style-guide.md)
 
 ## Security notes

@@ -26,12 +26,12 @@
   --ion-color-success-shade: #127136;
   --ion-color-success-tint: #2c8d50;
 
-  --ion-color-medium: #64748b;
-  --ion-color-medium-rgb: 100, 116, 139;
+  --ion-color-medium: #5b6b82;
+  --ion-color-medium-rgb: 91, 107, 130;
   --ion-color-medium-contrast: #ffffff;
   --ion-color-medium-contrast-rgb: 255, 255, 255;
-  --ion-color-medium-shade: #586677;
-  --ion-color-medium-tint: #748297;
+  --ion-color-medium-shade: #505e72;
+  --ion-color-medium-tint: #6c7a8e;
 
   --ion-background-color: #f1f5f9;
   --ion-background-color-rgb: 241, 245, 249;
@@ -43,7 +43,7 @@
   --vfu-surface: #ffffff;
   --vfu-surface-2: #f1f5f9;
   --vfu-line: #e2e8f0;
-  --vfu-muted: #64748b;
+  --vfu-muted: #5b6b82; // 4,95:1 sobre #f1f5f9 y 5,43:1 sobre blanco (WCAG AA)
   --vfu-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
   --vfu-focus: #f59e0b;
   --vfu-focus-halo: #0b1f3a;
