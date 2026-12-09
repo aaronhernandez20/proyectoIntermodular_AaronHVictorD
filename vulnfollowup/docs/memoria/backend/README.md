@@ -69,7 +69,7 @@ No se usa XAMPP ni MySQL: la base de datos va en su propio contenedor.
 | Elemento | Versión |
 |---|---|
 | Cliente web | Ionic 9 + Angular 22.2.3 + TypeScript 6 (Aarón Hernández) |
-| App Android | Kotlin + Jetpack Compose (en desarrollo) |
+| App Android | Kotlin 2.2.10 + Jetpack Compose (Material 3, BOM 2026.02.01), MVVM, Retrofit 3.0.0 + OkHttp 4.12.0, kotlinx.serialization 1.9.0; minSdk 26, targetSdk 37; probada en emulador Pixel 9 (API 35). Android Studio con AGP 9.5.3 y Gradle 9.6.0 |
 | Postman | 12.39.2 (app de escritorio) |
 | Newman | 6.2.3 |
 

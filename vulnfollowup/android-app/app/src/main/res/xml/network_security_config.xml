@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configuración de red de la versión RELEASE: solo HTTPS y solo certificados
+  de autoridades reconocidas por Android. Prohibido el tráfico sin cifrar.
+  La versión DEBUG (src/debug/res/xml) añade el certificado local autofirmado.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
