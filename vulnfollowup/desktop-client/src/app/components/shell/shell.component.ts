@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { IonButton, IonContent, IonIcon, IonMenu, IonMenuToggle, IonRouterOutlet, IonSplitPane } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -55,8 +55,8 @@ export class ShellComponent implements OnInit {
 
   readonly menu = computed(() => MENU.filter((item) => this.auth.hasRole(...item.roles)));
 
-  /** Vulnerabilities still open (GET /api/dashboard/summary → pending). 0 hides the badge. */
-  readonly pending = signal(0);
+  /** Vulnerabilities still open (GET /api/dashboard/summary → pending). 0 or null hides the badge. */
+  readonly pending = this.dashboard.pending;
 
   /** Initials of the user for the avatar (e.g. "Ana López" → "AL"). */
   readonly initials = computed(() =>
@@ -81,10 +81,7 @@ export class ShellComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.dashboard.summary().subscribe({
-      next: (s) => this.pending.set(s.pending ?? 0),
-      error: () => this.pending.set(0),
-    });
+    this.dashboard.refreshPending();
   }
 
   logout(): void {
