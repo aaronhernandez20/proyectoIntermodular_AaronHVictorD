@@ -28,6 +28,11 @@ Capturas de las pruebas de la parte de Víctor (backend, Android, Docker), para 
 | 26 | `26-postman-coleccion-125-tests-ok.png` | Colección de Postman (`backend/tests`) ejecutada en el Runner contra `https://localhost:8443`: 51 peticiones de las carpetas 00 a 07, **125 tests correctos, 0 fallos, 0 errores**. Se ven el health y el login de los 3 roles | Hito |
 | 27 | `27-postman-importacion-rollback-failed.png` | Importación masiva en la colección: el lote con 2 errores termina `FAILED` en un hilo `vfu-import-N` con el informe, la comprobación de **rollback** confirma que no se guardó ningún registro del lote y el JSON mal formado responde 202 y luego `FAILED` | Hito |
 | 28 | `28-postman-grid-todas-las-peticiones.png` | Vista Grid del Runner: cada petición en verde con sus tests correctos y 0 fallidos (login, 401, 403, 400, 409, activos, vulnerabilidades…) | Hito |
+| 29 | `29-android-login.png` | App Android (Kotlin + Jetpack Compose) en el emulador Pixel 9: pantalla de inicio de sesión (wireframe M1), que llama a `POST /api/auth/login` por HTTPS (`https://10.0.2.2:8443`). El emulador está en inglés, así que se ve la traducción EN | Hito |
+| 30 | `30-android-panel-de-control.png` | Panel de control móvil (M5) con `GET /api/dashboard/summary`: las mismas cifras que la web (total, pendientes, críticas, vencidas) y barras por severidad y por estado | Hito |
+| 31 | `31-android-vulnerabilidades.png` | Lista de vulnerabilidades (M4) con `GET /api/vulnerabilities`, ordenada por CVSS de mayor a menor, con buscador y filtros de severidad y estado | Hito |
+| 32 | `32-android-activos.png` | Activos (M3) con `GET /api/assets`: totales (activos, expuestos a Internet, en producción), filtros y proveedor TIC de cada activo | Hito |
+| 33 | `33-android-menu-lateral.png` | Menú lateral (M2) con las 3 secciones, el usuario con su rol y el botón de cerrar sesión | Hito |
 
 ## Capturas pendientes (siguiente paso: Docker + Swagger/Postman)
 - `05-viewer-post-activo-403.png` – un VIEWER no puede crear activos

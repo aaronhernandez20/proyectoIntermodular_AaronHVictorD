@@ -47,6 +47,8 @@ certs/
 *.p12
 *.jks
 *.keystore
+# Certificado público local que exporta generate-cert para la app Android (cada equipo el suyo)
+android-app/app/src/debug/res/raw/vulnfollowup_local.crt
 
 # ===== Logs e informes generados =====
 logs/

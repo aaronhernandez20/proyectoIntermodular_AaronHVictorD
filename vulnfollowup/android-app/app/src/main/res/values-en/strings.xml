@@ -1,0 +1,72 @@
+<resources>
+    <!-- English translation (the default language of the app is Spanish) -->
+    <string name="app_name">VulnFollowUp</string>
+    <string name="login_title">Sign in</string>
+    <string name="login_subtitle">Vulnerability management and prioritisation</string>
+    <string name="login_username">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_button">SIGN IN</string>
+    <string name="login_missing">Enter your username and password</string>
+    <string name="login_footer">Internal defensive tool</string>
+
+    <string name="menu_section">MANAGEMENT</string>
+    <string name="menu_dashboard">Dashboard</string>
+    <string name="menu_vulnerabilities">Vulnerabilities</string>
+    <string name="menu_assets">Assets</string>
+    <string name="open_menu">Open menu</string>
+    <string name="logout">Sign out</string>
+    <string name="role_admin">Administrator</string>
+    <string name="role_analyst">Analyst</string>
+    <string name="role_viewer">Viewer</string>
+
+    <string name="kpi_total">Total</string>
+    <string name="kpi_pending">Pending</string>
+    <string name="kpi_critical">Critical</string>
+    <string name="kpi_overdue">Overdue</string>
+    <string name="by_severity">By severity</string>
+    <string name="by_status">By status</string>
+
+    <string name="search_vulns">Search by code or title</string>
+    <string name="results">%1$d results</string>
+    <string name="result_one">1 result</string>
+    <string name="cvss_description">CVSS score %1$.1f, severity %2$s</string>
+    <string name="empty_vulns">No vulnerabilities match these filters</string>
+
+    <string name="kpi_assets">Assets</string>
+    <string name="kpi_internet">Internet</string>
+    <string name="kpi_production">Production</string>
+    <string name="asset_active">Active</string>
+    <string name="asset_inactive">Inactive</string>
+    <string name="asset_provider">Provider: %1$s</string>
+    <string name="exposure_internet">Internet</string>
+    <string name="exposure_internal">Internal</string>
+    <string name="empty_assets">No assets match these filters</string>
+
+    <string name="sev_critical">Critical</string>
+    <string name="sev_high">High</string>
+    <string name="sev_medium">Medium</string>
+    <string name="sev_low">Low</string>
+    <string name="sev_none">None</string>
+
+    <string name="status_open">Open</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_resolved">Resolved</string>
+    <string name="status_closed">Closed</string>
+
+    <string name="type_api">API</string>
+    <string name="type_server">Server</string>
+    <string name="type_database">Database</string>
+    <string name="type_web_app">Web app</string>
+    <string name="type_mobile_app">Mobile app</string>
+    <string name="type_network">Network</string>
+    <string name="type_other">Other</string>
+
+    <string name="env_production">Production</string>
+    <string name="env_staging">Staging</string>
+    <string name="env_test">Test</string>
+    <string name="env_development">Development</string>
+
+    <string name="error_title">Data could not be loaded</string>
+    <string name="empty_title">No results</string>
+    <string name="retry">Retry</string>
+</resources>

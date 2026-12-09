@@ -1,0 +1,82 @@
+<resources>
+    <string name="app_name">VulnFollowUp</string>
+
+    <!-- Login (M1) -->
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_subtitle">Gestión y priorización de vulnerabilidades</string>
+    <string name="login_username">Usuario</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_button">ENTRAR</string>
+    <string name="login_missing">Escribe el usuario y la contraseña</string>
+    <string name="login_footer">Herramienta defensiva interna</string>
+
+    <!-- Menú (M2) -->
+    <string name="menu_section">GESTIÓN</string>
+    <string name="menu_dashboard">Panel de control</string>
+    <string name="menu_vulnerabilities">Vulnerabilidades</string>
+    <string name="menu_assets">Activos</string>
+    <string name="open_menu">Abrir el menú</string>
+    <string name="logout">Cerrar sesión</string>
+    <string name="role_admin">Administrador</string>
+    <string name="role_analyst">Analista</string>
+    <string name="role_viewer">Consulta</string>
+
+    <!-- Panel de control (M5) -->
+    <string name="kpi_total">Total</string>
+    <string name="kpi_pending">Pendientes</string>
+    <string name="kpi_critical">Críticas</string>
+    <string name="kpi_overdue">Vencidas</string>
+    <string name="by_severity">Por severidad</string>
+    <string name="by_status">Por estado</string>
+
+    <!-- Vulnerabilidades (M4) -->
+    <string name="search_vulns">Buscar por código o título</string>
+    <string name="results">%1$d resultados</string>
+    <string name="result_one">1 resultado</string>
+    <string name="cvss_description">Puntuación CVSS %1$.1f, severidad %2$s</string>
+    <string name="empty_vulns">No hay vulnerabilidades con estos filtros</string>
+
+    <!-- Activos (M3) -->
+    <string name="kpi_assets">Activos</string>
+    <string name="kpi_internet">Internet</string>
+    <string name="kpi_production">Producción</string>
+    <string name="asset_active">Activo</string>
+    <string name="asset_inactive">Inactivo</string>
+    <string name="asset_provider">Proveedor: %1$s</string>
+    <string name="exposure_internet">Internet</string>
+    <string name="exposure_internal">Interna</string>
+    <string name="empty_assets">No hay activos con estos filtros</string>
+
+    <!-- Severidad CVSS -->
+    <string name="sev_critical">Crítica</string>
+    <string name="sev_high">Alta</string>
+    <string name="sev_medium">Media</string>
+    <string name="sev_low">Baja</string>
+    <string name="sev_none">Ninguna</string>
+
+    <!-- Estados -->
+    <string name="status_open">Abierta</string>
+    <string name="status_pending">Pendiente</string>
+    <string name="status_resolved">Resuelta</string>
+    <string name="status_closed">Cerrada</string>
+
+    <!-- Tipos de activo -->
+    <string name="type_api">API</string>
+    <string name="type_server">Servidor</string>
+    <string name="type_database">Base de datos</string>
+    <string name="type_web_app">Aplicación web</string>
+    <string name="type_mobile_app">App móvil</string>
+    <string name="type_network">Red</string>
+    <string name="type_other">Otro</string>
+
+    <!-- Entornos -->
+    <string name="env_production">Producción</string>
+    <string name="env_staging">Preproducción</string>
+    <string name="env_test">Pruebas</string>
+    <string name="env_development">Desarrollo</string>
+
+    <!-- Estados de pantalla -->
+    <string name="error_title">No se han podido cargar los datos</string>
+    <string name="empty_title">Sin resultados</string>
+    <string name="retry">Reintentar</string>
+</resources>
