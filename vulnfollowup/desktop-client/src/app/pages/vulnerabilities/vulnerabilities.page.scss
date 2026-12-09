@@ -1,0 +1,17 @@
+// Note under the placeholder card: real data from the backend (GET /api/dashboard/summary).
+.pending-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--vfu-info-bg);
+  color: var(--vfu-info-text);
+  font-weight: 600;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 22px;
+  }
+}

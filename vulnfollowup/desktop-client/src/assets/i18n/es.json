@@ -151,5 +151,8 @@
   "assetStatus": {
     "ACTIVE": "Activo",
     "INACTIVE": "Inactivo"
+  },
+  "vulnerabilities": {
+    "pendingNote": "Ahora mismo hay {{count}} vulnerabilidades pendientes en el sistema (abiertas o en remediación). El listado para consultarlas y gestionarlas estará disponible en la siguiente fase."
   }
 }
