@@ -1,0 +1,21 @@
+flowchart TB
+    A(["Abrir la web / la app"]) --> S{"¿Hay sesión válida?<br/>(token JWT no caducado)"}
+    S -- No --> L["D1 / M1 · Iniciar sesión<br/>POST /api/auth/login"]
+    L -- "401 credenciales incorrectas" --> L
+    L -- "200 + JWT y rol" --> SH
+    S -- Sí --> SH["Menú lateral + cabecera común (D* / M2)<br/>usuario, rol, idioma ES/EN, modo claro/oscuro<br/>contador de pendientes: GET /api/dashboard/summary"]
+    SH --> P["D2 / M5 · Panel de control<br/>GET /api/dashboard/summary"]
+    SH --> V["D3 / M4 · Vulnerabilidades<br/>GET /api/vulnerabilities"]
+    SH --> AC["D5 / M3 · Activos<br/>GET /api/assets"]
+    SH --> PR["D6 · Proveedores TIC<br/>GET /api/providers · /{id}/report"]
+    SH --> RI{"¿Rol ADMIN o ANALYST?"}
+    RI -- Sí --> IM["D7 · Importar JSON<br/>POST /api/imports/vulnerabilities<br/>GET /api/imports/{jobId}"]
+    RI -- "No (VIEWER)" --> FB["Acceso denegado (403)"]
+    V --> E{"¿Puede escribir?<br/>ADMIN / ANALYST"}
+    E -- Sí --> NV["D4 · Nueva vulnerabilidad + CVSS<br/>POST /api/vulnerabilities<br/>PATCH /{id}/status · POST /{id}/assessment"]
+    E -- "No (VIEWER)" --> RO["Solo consulta<br/>(botones de escritura ocultos)"]
+    AC --> E2{"¿ADMIN / ANALYST?"}
+    E2 -- Sí --> FA["Formulario de activo<br/>POST /api/assets · PUT /{id} · PATCH /{id}/deactivate"]
+    PR --> E3{"¿ADMIN?"}
+    E3 -- Sí --> FP["Alta / edición de proveedor<br/>POST · PUT /api/providers"]
+    SH --> OUT["Cerrar sesión<br/>(se borra el token)"] --> L

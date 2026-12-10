@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph G["1 · Generación de datos"]
+        F1["Fuentes públicas<br/>CVE / NVD (fichero JSON)"]
+        F2["ANALYST<br/>alta de activos y vulnerabilidades,<br/>valoración CVSS, evidencias"]
+        F3["ADMIN<br/>proveedores TIC y contratos"]
+    end
+    subgraph P["2 · Entrada y validación"]
+        API["API REST (HTTPS + JWT)<br/>valida CVSS, roles y datos"]
+        IMP["Importación en segundo plano<br/>todo o nada (rollback)"]
+    end
+    subgraph S["3 · Almacenamiento"]
+        DB[("PostgreSQL<br/>activos · vulnerabilidades · CVSS ·<br/>comentarios y evidencias · proveedores ·<br/>usuarios y roles · auditoría")]
+    end
+    subgraph I["4 · Información"]
+        D1["Panel de control<br/>por severidad y estado, vencidas"]
+        D2["Informe de pendientes<br/>(CSV / JSON)"]
+        D3["Informe por proveedor<br/>regla 'proveedor en riesgo'"]
+    end
+    subgraph C["5 · Decisión"]
+        U1["ANALYST: qué remediar primero"]
+        U2["ADMIN / dirección: revisar o<br/>sustituir proveedores, recursos"]
+        U3["VIEWER / auditoría: evidencias<br/>para el supervisor (DORA)"]
+    end
+    F1 --> IMP --> DB
+    F2 --> API --> DB
+    F3 --> API
+    DB --> D1 & D2 & D3
+    D1 --> U1
+    D3 --> U2
+    D2 --> U3
+    D1 -. "web y app Android" .-> U3
